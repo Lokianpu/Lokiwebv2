@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Jansen Talento Almoete</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+  <link rel="stylesheet" href="STYLE.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">skip to content</a>
+
+  <div class="site-shell">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">jansen talento almoete</a>
+    <nav class="side-nav" aria-label="Primary">
+      <p class="group-label">home</p>
+      <a class="side-link" href="index.html#profile">profile</a>
+      <a class="side-link" href="index.html#about">short about</a>
+      <a class="side-link" href="index.html#skills">skills</a>
+      <a class="side-link" href="index.html#contacts">contacts</a>
+      <p class="group-label">essentials</p>
+      <a class="side-link is-active" href="Projects.html" aria-current="page">projects</a>
+      <a class="side-link" href="Tools.html">tools</a>
+    </nav>
+    <nav class="socials" aria-label="Sidebar social links">
+      <p class="group-label">socials</p>
+      <a href="https://github.com/Lokianpu" target="_blank" rel="noopener noreferrer">github <span aria-hidden="true">↗</span></a>
+      <a href="https://www.facebook.com/share/1AEnC8ebvX/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">facebook <span aria-hidden="true">↗</span></a>
+      <a href="https://t.me/loki_look" target="_blank" rel="noopener noreferrer">telegram <span aria-hidden="true">↗</span></a>
+    </nav>
+  </aside>
+
+  <header class="mobile-bar">
+    <a class="brand" href="index.html">jansen talento almoete</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">menu</button>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+    <nav class="mobile-nav" aria-label="Mobile primary">
+      <p class="group-label">index</p>
+      <a class="mobile-link" href="index.html#profile">profile</a>
+      <a class="mobile-link" href="index.html#about">short about</a>
+      <a class="mobile-link" href="index.html#skills">skills</a>
+      <a class="mobile-link" href="index.html#contacts">contacts</a>
+      <p class="group-label">pages</p>
+      <a class="mobile-link is-active" href="Projects.html" aria-current="page">projects</a>
+      <a class="mobile-link" href="Tools.html">tools</a>
+    </nav>
+    <nav class="socials" aria-label="Mobile social links">
+      <p class="group-label">socials</p>
+      <a href="https://github.com/Lokianpu" target="_blank" rel="noopener noreferrer">github <span aria-hidden="true">↗</span></a>
+      <a href="https://www.facebook.com/share/1AEnC8ebvX/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">facebook <span aria-hidden="true">↗</span></a>
+      <a href="https://t.me/loki_look" target="_blank" rel="noopener noreferrer">telegram <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+
+  <main id="main" class="page">
+    <header class="page-header">
+      <p class="page-prompt">~/jansen/projects</p>
+      <h1 class="page-title">projects</h1>
+    </header>
+
+    <section class="section" aria-labelledby="status-title">
+      <h2 class="section-head" id="status-title"><span class="section-index">01</span> — status</h2>
+      <div class="empty-state">
+        <span class="pill pill-accent">in progress</span>
+        <h2>coming soon</h2>
+        <p>Selected work is being written up. Check back soon.</p>
+      </div>
+    </section>
+
+    <template id="projects-draft" hidden>
+      <section class="carousel-section">
+        <div class="carousel">
+          <div class="carousel-slides">
+            <div class="slide active">
+              <img src="img/SS.png.png" alt="E-commerce Platform" loading="eager">
+              <div class="slide-content">
+                <h3>The Percky's Website</h3>
+                <p>This is our most accomplished project this year!!</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="img/w2.jpg" alt="Portfolio Dashboard" loading="lazy">
+              <div class="slide-content">
+                <h3>Progress...</h3>
+                <p>The most important thing in development is progress</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="img/w1.jpg" alt="Travel Booking" loading="lazy">
+              <div class="slide-content">
+                <h3>The Team MoniStock</h3>
+                <p>This is the people that makes things possible</p>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-btn prev" type="button" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+          <button class="carousel-btn next" type="button" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+          <div class="carousel-dots">
+            <span class="dot active" data-index="0"></span>
+            <span class="dot" data-index="1"></span>
+            <span class="dot" data-index="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="projects-grid">
+        <article class="project-card">
+          <div class="project-icon">
+          </div>
+          <h3>Percky's Website</h3>
+          <p class="project-description">
+            A Website landing page for a fast food restaurant which Highlights there delicious products.
+          </p>
+          <div class="project-tech">
+            <span>HTML</span>
+            <span>CSS</span>
+            <span>JAVAscript</span>
+            <span>CANVA</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="btn-live"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+            <a href="#" class="btn-code"><i class="fab fa-github"></i> Code</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-icon">
+          </div>
+          <h3>MoniStock</h3>
+          <p class="project-description">
+            A system that has a main feature for product/item inventory, and applied GUI with Account and product management.
+          </p>
+          <div class="project-tech">
+            <span>JAVA</span>
+            <span>Javax Swing</span>
+            <span>GUI</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="btn-live"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+            <a href="#" class="btn-code"><i class="fab fa-github"></i> Code</a>
+          </div>
+        </article>
+      </section>
+    </template>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Jansen Talento Almoete</p>
+    <nav aria-label="Social links">
+      <a href="https://github.com/Lokianpu" target="_blank" rel="noopener noreferrer">github <span aria-hidden="true">↗</span></a>
+      <a href="https://www.facebook.com/share/1AEnC8ebvX/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">facebook <span aria-hidden="true">↗</span></a>
+      <a href="https://t.me/loki_look" target="_blank" rel="noopener noreferrer">telegram <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+  </div>
+
+  <script src="scripts.js" defer></script>
+</body>
+</html>
