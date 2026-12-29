@@ -9,21 +9,23 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SOCIAL_URLS = {
     "github": "https://github.com/Lokianpu",
-    "facebook": "https://www.facebook.com/share/1AEnC8ebvX/?mibextid=wwXIfr",
+    "instagram": "https://www.instagram.com/anpuloki?jplx=MWJseGhtb2dybXk1Yg%3D%3D&utm_source=qr",
     "telegram": "https://t.me/loki_look",
 }
 
 NAV_LINKS = [
     ("index.html#profile", "profile"),
     ("index.html#about", "short about"),
+    ("index.html#stack", "stack"),
     ("index.html#skills", "skills"),
     ("index.html#contacts", "contacts"),
     ("Projects.html", "projects"),
     ("Tools.html", "tools"),
+    ("Resources.html", "resources"),
 ]
 
-HOME_SECTIONS = ["profile", "about", "skills", "contacts"]
-PAGES = ["index.html", "Projects.html", "Tools.html"]
+HOME_SECTIONS = ["profile", "about", "stack", "skills", "contacts"]
+PAGES = ["index.html", "Projects.html", "Tools.html", "Resources.html", "Stack.html"]
 EXTERNAL_SCHEMES = ("http://", "https://")
 IGNORED_SCHEMES = ("http://", "https://", "mailto:", "tel:", "data:")
 
@@ -437,8 +439,9 @@ class SiteTask1Tests(unittest.TestCase):
         }
         self.assertEqual(headings["profile"], "01 \u2014 profile")
         self.assertEqual(headings["about"], "02 \u2014 short about")
-        self.assertEqual(headings["skills"], "03 \u2014 skills")
-        self.assertEqual(headings["contacts"], "04 \u2014 contacts")
+        self.assertEqual(headings["stack"], "03 \u2014 stack")
+        self.assertEqual(headings["skills"], "04 \u2014 skills")
+        self.assertEqual(headings["contacts"], "05 \u2014 contacts")
 
         profile = sections["profile"]
         profile_text = collapse(profile.text())
@@ -478,12 +481,15 @@ class SiteTask1Tests(unittest.TestCase):
         for category in ("TECHNOLOGIES", "TOOLS & PLATFORMS",
                          "TECH SUPPORT SKILLS", "SOFT SKILLS"):
             self.assertIn(category, text)
-        skills = sections["skills"]
-        skill_items = [collapse(li.text()) for li in skills.find_all("li")]
+        skill_items = [
+            collapse(li.text())
+            for li in sections["stack"].find_all("li")
+            + sections["skills"].find_all("li")
+        ]
         expected_skills = [
             "Java", "HTML5", "CSS3", "JavaScript",
-            "Git & GitHub", "Visual Studio Code", "JetBrains IntelliJ",
-            "Figma", "Claude AI", "OmniRoute",
+            "OpenCode", "GitHub Copilot", "Visual Studio Code",
+            "Figma", "Android Studio", "Git & GitHub",
             "Technical Troubleshooting", "OS and Software Installation",
             "System Maintenance", "Hardware Repair", "Tech Consultant",
             "Problem Solving", "Team Collaboration", "Communication",
@@ -711,7 +717,7 @@ class SiteTask1Tests(unittest.TestCase):
 
 
 class SiteTask2Tests(unittest.TestCase):
-    def test_projects_coming_soon_and_draft_preserved(self):
+    def test_projects_cards_inventory(self):
         page = parse("Projects.html")
 
         h1s = page.root.find_all("h1")
@@ -719,49 +725,114 @@ class SiteTask2Tests(unittest.TestCase):
         self.assertEqual(collapse(h1s[0].text()).lower(), "projects")
 
         text = page.visible_text
-        self.assertIn("coming soon", text)
-        self.assertIn("Selected work is being written up. Check back soon.", text)
-
-        states = page.root.find_all(cls="empty-state")
-        self.assertEqual(len(states), 1)
-        state = states[0]
-        pills = state.find_all(cls="pill")
-        self.assertEqual(len(pills), 1)
-        self.assertEqual(collapse(pills[0].text()).lower(), "in progress")
-
-        for needle in ("Percky", "MoniStock", "Live Demo", "Code",
+        self.assertIn("Selected apps and games from my public GitHub repositories.",
+                      text)
+        for needle in ("coming soon", "Percky", "MoniStock", "Live Demo",
                        "Team MoniStock"):
             self.assertNotIn(needle, text)
 
-        self.assertTrue(page.has_template("projects-draft"))
-        draft = re.search(
-            r"<template\b[^>]*\bid\s*=\s*['\"]projects-draft['\"][^>]*>(.*?)</template>",
-            page.raw,
-            re.I | re.S,
-        )
-        self.assertIsNotNone(draft)
-        draft_html = draft.group(1)
-        for needle in (
-            "The Percky's Website",
-            "Progress",
-            "Team MoniStock",
-            'class="project-card"',
-            "MoniStock",
-            "A Website landing page for a fast food restaurant which Highlights there delicious products.",
-            "A system that has a main feature for product/item inventory, and applied GUI with Account and product management.",
-            "<span>HTML</span>",
-            "<span>CANVA</span>",
-            "<span>Javax Swing</span>",
-        ):
-            self.assertIn(needle, draft_html)
+        self.assertEqual(page.root.find_all(cls="empty-state"), [])
+        self.assertEqual(page.root.find_all(cls="carousel"), [])
+        self.assertEqual(page.templates, [])
+        self.assertEqual(page.root.find_all("img"), [])
+        main = page.root.find_all("main")[0]
+        self.assertEqual(main.find_all("svg"), [])
+
+        cards = page.root.find_all("article", cls="project-card")
+        expected = [
+            (
+                "android app",
+                "RUNOVA v1.0",
+                "Android running app with a calendar dashboard, daily targets, analytics, profile, and settings.",
+                ["Java", "Android"],
+                "https://github.com/Lokianpu/RUNOVA-V-1.0",
+            ),
+            (
+                "rhythm game",
+                "BandRave",
+                "Java Swing rhythm game with local song charts, hold notes, combo scoring, lives, and a leaderboard.",
+                ["Java", "Swing"],
+                "https://github.com/Lokianpu/BandRave",
+            ),
+            (
+                "memory game",
+                "CAMAH Card Matching Game",
+                "Java Swing memory card-matching game with account creation, saved-game loading, difficulty levels, and a leaderboard.",
+                ["Java", "Swing"],
+                "https://github.com/Lokianpu/CAMAH---CardMatching-game",
+            ),
+        ]
+        self.assertEqual(len(cards), len(expected))
+
+        for card, (meta, title, desc, tags, href) in zip(cards, expected):
+            metas = card.find_all(cls="project-meta")
+            self.assertEqual(len(metas), 1)
+            self.assertEqual(collapse(metas[0].text()), meta)
+
+            titles = card.find_all(cls="project-title")
+            self.assertEqual(len(titles), 1)
+            self.assertEqual(collapse(titles[0].text()), title)
+
+            descriptions = card.find_all(cls="project-desc")
+            self.assertEqual(len(descriptions), 1)
+            self.assertEqual(collapse(descriptions[0].text()), desc)
+
+            tag_items = card.find_all("li", cls="tag")
+            self.assertEqual([collapse(tag.text()) for tag in tag_items], tags)
+
+            links = card.find_all("a", cls="project-link")
+            self.assertEqual(len(links), 1)
+            link = links[0]
+            self.assertEqual(link.attrs.get("href"), href)
+            self.assertEqual(link.attrs.get("target"), "_blank")
+            rel = link.attrs.get("rel", "").split()
+            self.assertIn("noopener", rel)
+            self.assertIn("noreferrer", rel)
+            self.assertIn("github repository", collapse(link.text()).lower())
+            arrows = link.find_all(cls="project-link-arrow")
+            self.assertEqual(len(arrows), 1)
+            self.assertEqual(arrows[0].attrs.get("aria-hidden"), "true")
+            self.assertEqual(collapse(arrows[0].text()), "\u2197")
 
         for href, _attrs in page.links:
             self.assertNotEqual(href, "#")
-        live_raw = re.sub(r"<template\b.*?</template>", "", page.raw,
-                          flags=re.I | re.S)
-        self.assertIsNone(re.search(r'href\s*=\s*["\']#["\']', live_raw))
-        self.assertEqual(page.root.find_all(cls="project-card"), [])
-        self.assertEqual(page.root.find_all(cls="carousel"), [])
+
+    def test_projects_card_styles(self):
+        source = css()
+
+        grid = css_block(source, ".project-grid")
+        self.assertIn("display: grid", grid)
+        self.assertRegex(
+            grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)"
+        )
+        self.assertNotIn("auto-fit", grid)
+
+        medium = css_media_block(source, "min-width: 560px")
+        self.assertRegex(
+            medium,
+            r"\.project-grid\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
+        )
+
+        wide = css_media_block(source, "min-width: 760px")
+        self.assertRegex(
+            wide,
+            r"\.project-grid\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)",
+        )
+
+        card = css_block(source, ".project-card")
+        self.assertIn("border: var(--hairline)", card)
+        self.assertIn("border-radius: var(--radius-medium)", card)
+        self.assertIn("background: var(--surface)", card)
+
+        hover = css_block(source, ".project-card:hover,\n.project-card:focus-within")
+        self.assertIn("border-color: var(--line-strong)", hover)
+        self.assertIn("box-shadow: inset 2px 0 0 var(--accent-text)", hover)
+
+        link = css_block(source, ".project-link")
+        self.assertIn("text-decoration: none", link)
+        self.assertRegex(link, r"min-height:\s*44px")
 
     def test_projects_shell_and_active_state(self):
         page = parse("Projects.html")
@@ -795,7 +866,7 @@ class SiteTask2Tests(unittest.TestCase):
 
 
 class SiteTask3Tests(unittest.TestCase):
-    def test_tools_coming_soon_and_categories(self):
+    def test_tools_showroom_section_labels(self):
         self.assertTrue((ROOT / "Tools.html").is_file())
         page = parse("Tools.html")
 
@@ -803,32 +874,165 @@ class SiteTask3Tests(unittest.TestCase):
         self.assertEqual(len(h1s), 1)
         self.assertEqual(collapse(h1s[0].text()).lower(), "tools")
 
-        text = page.visible_text
-        self.assertIn("coming soon", text)
-        self.assertIn(
-            "A catalog of the gear and tools I use as a developer is on the way.",
-            text,
+        sections = page.root.find_all(cls="gear-section")
+        self.assertEqual(len(sections), 3)
+
+        labels = [collapse(section.find_all("h2")[0].text())
+                  for section in sections]
+        self.assertEqual(labels, ["Desk Setup", "Everyday Carry", "Audio"])
+
+        descriptions = [collapse(section.find_all("p")[0].text())
+                        for section in sections]
+        self.assertEqual(len(descriptions), 3)
+        self.assertTrue(all(descriptions))
+
+    def test_tools_showroom_photo_inventory(self):
+        page = parse("Tools.html")
+
+        cards = page.root.find_all("article", cls="gear-card")
+        self.assertEqual(len(cards), 4)
+
+        expected = [
+            ("img/macbook-air-m1-rose-gold.jpeg",
+             "MacBook Air M1 — Rose Gold, 256GB"),
+            ("img/iphone-13-pro-silver.png",
+             "iPhone 13 Pro — Silver, 128GB"),
+            ("img/north-face-borealis-classic.png",
+             "The North Face Borealis Classic"),
+            ("img/tangzu-wan-er-sg2-red-lion.jpeg",
+             "Tangzu Wan’er SG2 Red Lion Edition"),
+        ]
+
+        actual = []
+        section_cards = []
+        for section in page.root.find_all(cls="gear-section"):
+            section_cards.extend(section.find_all("article", cls="gear-card"))
+        self.assertEqual(len(section_cards), 4)
+
+        for card in section_cards:
+            images = card.find_all("img")
+            self.assertEqual(len(images), 1)
+            image = images[0]
+            src = image.attrs.get("src")
+            alt = collapse(image.attrs.get("alt", ""))
+            self.assertTrue(alt)
+            self.assertRegex(src, r"\.(?:jpe?g|png)$")
+            self.assertTrue((ROOT / src).is_file(), src)
+
+            names = card.find_all(cls="gear-name")
+            self.assertEqual(len(names), 1)
+            label = collapse(names[0].text())
+
+            specs = card.find_all(cls="gear-spec")
+            if label == "MacBook Air M1":
+                self.assertEqual(len(specs), 1)
+                spec = collapse(specs[0].text())
+                self.assertEqual(spec, "Rose Gold, 256GB")
+            elif label == "iPhone 13 Pro":
+                self.assertEqual(len(specs), 1)
+                spec = collapse(specs[0].text())
+                self.assertEqual(spec, "Silver, 128GB")
+            else:
+                self.assertEqual(specs, [])
+                spec = ""
+            actual.append((src, " — ".join(part for part in (label, spec) if part)))
+
+        self.assertEqual(actual, expected)
+
+        expected_urls = {
+            "MacBook Air M1": "https://www.apple.com/macbook-air/",
+            "iPhone 13 Pro": "https://www.apple.com/iphone/",
+            "The North Face Borealis Classic": "https://www.thenorthface.com/",
+            "Tangzu Wan’er SG2 Red Lion Edition": "https://tangzu.net/",
+        }
+        for section in page.root.find_all(cls="gear-section"):
+            for card in section.find_all("article", cls="gear-card"):
+                self.assertEqual(card.find_all("a"), [])
+                parent = card.parent
+                self.assertTrue(parent.has_class("gear-card-link"))
+                label = collapse(card.find_all(cls="gear-name")[0].text())
+                self.assertEqual(parent.attrs.get("href"), expected_urls[label])
+                self.assertEqual(parent.attrs.get("target"), "_blank")
+                self.assertEqual(parent.attrs.get("rel"), "noopener noreferrer")
+
+    def test_tools_showroom_text_inventory_and_static_styles(self):
+        page = parse("Tools.html")
+
+        gear_lists = page.root.find_all(cls="gear-list")
+        self.assertEqual(len(gear_lists), 1)
+        gear_list = gear_lists[0]
+
+        sections = page.root.find_all(cls="gear-section")
+        self.assertTrue(sections)
+        last_section = sections[-1]
+        self.assertIs(gear_list.parent, last_section.parent)
+        siblings = gear_list.parent.child_elements
+        self.assertLess(siblings.index(last_section), siblings.index(gear_list))
+
+        groups = gear_list.find_all(cls="gear-list-group")
+        self.assertEqual(len(groups), 3)
+        titles = [collapse(group.find_all("h3")[0].text())
+                  for group in groups]
+        self.assertEqual(titles,
+                         ["Desk Accessories", "Storage", "Personal Essentials"])
+
+        for group in groups:
+            descriptions = group.find_all("p")
+            self.assertEqual(len(descriptions), 1)
+            self.assertTrue(collapse(descriptions[0].text()))
+
+        text = collapse(gear_list.text())
+        for needle in ("laptop stand", "256GB external SSD",
+                       "32GB USB drive", "photochromic and anti-radiation glasses"):
+            self.assertIn(needle, text)
+
+        section_links = [
+            link
+            for section in sections
+            for link in section.find_all("a")
+        ]
+        self.assertEqual(len(section_links), 4)
+        self.assertTrue(all(link.has_class("gear-card-link") for link in section_links))
+        self.assertEqual(gear_list.find_all("a"), [])
+
+        source = page.css()
+        grid = css_block(source, ".gear-grid")
+        self.assertIn("display: grid", grid)
+        self.assertRegex(grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)")
+        self.assertNotIn("auto-fit", grid)
+
+        list_grid = css_block(source, ".gear-list")
+        self.assertRegex(
+            list_grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)"
         )
 
-        states = page.root.find_all(cls="empty-state")
-        self.assertEqual(len(states), 1)
-        state = states[0]
-        pills = state.find_all(cls="pill")
-        self.assertEqual(len(pills), 1)
-        self.assertEqual(collapse(pills[0].text()).lower(), "in progress")
-
-        tags = [collapse(el.text()).lower()
-                for el in page.root.find_all(cls="tag")]
-        self.assertEqual(
-            tags, ["laptop", "phone", "audio", "keyboard", "mouse", "cables"]
+        medium = css_media_block(source, "min-width: 420px")
+        self.assertRegex(
+            medium,
+            r"\.gear-grid,\s*\.gear-list\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
         )
 
-        for needle in ("MacBook", "iPhone", "ThinkPad", "Keychron", "$"):
-            self.assertNotIn(needle, text)
+        desktop = css_media_block(source, "min-width: 640px")
+        self.assertRegex(
+            desktop,
+            r"\.gear-grid,\s*\.gear-list\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)",
+        )
 
-        for href, _attrs in page.links:
-            self.assertNotEqual(href, "#")
-        self.assertIsNone(re.search(r'href\s*=\s*["\']#["\']', page.raw))
+        stage = css_block(source, ".gear-image-stage")
+        self.assertRegex(stage, r"aspect-ratio:\s*1\s*/\s*1")
+
+        image = css_block(page.css(), ".gear-card img")
+        self.assertIn("object-fit: contain", image)
+
+        card_hover = css_block(source, ".gear-card:hover")
+        self.assertIn("border-color: var(--line-strong)", card_hover)
+        self.assertIn("box-shadow: inset 2px 0 0 var(--accent-text)", card_hover)
+        name_hover = css_block(source, ".gear-card:hover .gear-name")
+        self.assertIn("color: var(--accent-text)", name_hover)
+        list_item = css_block(source, ".gear-list-group li")
+        self.assertNotIn("transition", list_item)
 
     def test_tools_shell_and_active_state(self):
         page = parse("Tools.html")
@@ -857,6 +1061,233 @@ class SiteTask3Tests(unittest.TestCase):
             for anchor in root.find_all("a", cls=cls):
                 href = anchor.attrs.get("href")
                 if href != "Tools.html":
+                    self.assertNotIn("aria-current", anchor.attrs, href)
+                    self.assertFalse(anchor.has_class("is-active"), href)
+
+
+class ResourcePageTests(unittest.TestCase):
+    def test_resources_inventory_and_categories(self):
+        self.assertTrue((ROOT / "Resources.html").is_file())
+        page = parse("Resources.html")
+
+        h1s = page.root.find_all("h1")
+        self.assertEqual(len(h1s), 1)
+        self.assertEqual(collapse(h1s[0].text()).lower(), "resources")
+
+        expected = [
+            (
+                "ai-agent-development",
+                "AI & Agent Development",
+                [
+                    (
+                        "OpenCode CLI",
+                        "https://opencode.ai/docs/",
+                        "docs",
+                        "Official documentation for the open-source AI coding agent.",
+                    ),
+                ],
+            ),
+            (
+                "mentors-creators",
+                "Mentors & Creators",
+                [
+                    (
+                        "@joshuadablo.com",
+                        "https://www.tiktok.com/@joshuadablo.com",
+                        "tiktok",
+                        "TikTok creator profile.",
+                    ),
+                    (
+                        "Mar Wie (@marwie_ang)",
+                        "https://www.tiktok.com/@marwie_ang",
+                        "tiktok",
+                        "TikTok creator profile.",
+                    ),
+                    (
+                        "@paul_ablaza",
+                        "https://www.tiktok.com/@paul_ablaza",
+                        "tiktok",
+                        "TikTok creator profile.",
+                    ),
+                    (
+                        "Paul Martin Ablaza",
+                        "https://www.youtube.com/@paulmartinablaza",
+                        "youtube",
+                        "YouTube channel for Paul Martin Ablaza.",
+                    ),
+                ],
+            ),
+            (
+                "tools-platforms",
+                "Tools & Platforms",
+                [
+                    (
+                        "OmniRoute",
+                        "https://github.com/cheaper-inference/OmniRoute",
+                        "github",
+                        "Open-source OpenAI-compatible AI gateway with smart routing, quota-aware fallback, caching, and token compression.",
+                    ),
+                    (
+                        "Superpowers",
+                        "https://github.com/obra/superpowers",
+                        "github",
+                        "Agentic skills framework and software development methodology.",
+                    ),
+                ],
+            ),
+            (
+                "design-ui-ux",
+                "Design & UI/UX",
+                [
+                    (
+                        "Material Design 3",
+                        "https://m3.material.io/",
+                        "design system",
+                        "Google's open-source design system with guidelines, styles, and components for user-friendly interfaces.",
+                    ),
+                ],
+            ),
+            (
+                "learning-documentation",
+                "Learning & Documentation",
+                [
+                    (
+                        "MDN Web Docs",
+                        "https://developer.mozilla.org/en-US/docs/Web",
+                        "docs",
+                        "Reference documentation for HTML, CSS, JavaScript, and Web APIs.",
+                    ),
+                ],
+            ),
+        ]
+
+        sections = page.root.find_all("section", cls="resource-section")
+        self.assertEqual(len(sections), 5)
+        self.assertEqual([s.attrs.get("id") for s in sections],
+                         [sid for sid, _title, _items in expected])
+
+        labels = [collapse(s.find_all("h2")[0].text()) for s in sections]
+        for label, (_sid, title, _items) in zip(labels, expected):
+            self.assertTrue(label.endswith(title), label)
+
+        total_links = 0
+        for section, (sid, _title, items) in zip(sections, expected):
+            self.assertTrue(collapse(section.find_all("p")[0].text()))
+            grids = section.find_all(cls="resource-grid")
+            self.assertEqual(len(grids), 1)
+            grid = grids[0]
+            self.assertEqual(grid.find_all(cls="resource-empty"), [])
+            self.assertEqual(section.find_all(cls="resource-empty"), [])
+            self.assertEqual(section.find_all("img"), [])
+            self.assertEqual(section.find_all("svg"), [])
+
+            rows = []
+            for anchor in grid.find_all("a", cls="resource-link"):
+                titles = anchor.find_all(cls="resource-title")
+                metas = anchor.find_all(cls="resource-meta")
+                descs = anchor.find_all(cls="resource-desc")
+                arrows = anchor.find_all(cls="resource-arrow")
+                self.assertEqual(len(titles), 1, sid)
+                self.assertEqual(len(metas), 1, sid)
+                self.assertEqual(len(descs), 1, sid)
+                self.assertEqual(len(arrows), 1, sid)
+                self.assertEqual(arrows[0].text().strip(), "\u2197", sid)
+                self.assertEqual(arrows[0].attrs.get("aria-hidden"), "true", sid)
+                self.assertEqual(anchor.attrs.get("target"), "_blank", sid)
+                rel = anchor.attrs.get("rel", "").split()
+                self.assertIn("noopener", rel, sid)
+                self.assertIn("noreferrer", rel, sid)
+                rows.append((
+                    collapse(titles[0].text()),
+                    anchor.attrs.get("href"),
+                    collapse(metas[0].text()),
+                    collapse(descs[0].text()),
+                ))
+            self.assertEqual(rows, items, sid)
+            self.assertGreaterEqual(len(rows), 1, sid)
+            total_links += len(rows)
+        self.assertEqual(total_links, 9)
+        self.assertEqual(page.root.find_all(cls="resource-empty"), [])
+
+        navs = page.root.find_all("nav", cls="resource-nav")
+        self.assertEqual(len(navs), 1)
+        anchors = navs[0].find_all("a")
+        self.assertEqual([a.attrs.get("href") for a in anchors],
+                         ["#" + sid for sid, _title, _items in expected])
+        self.assertEqual([collapse(a.text()) for a in anchors],
+                         ["ai & agent development", "mentors & creators",
+                          "tools & platforms", "design & ui/ux",
+                          "learning & documentation"])
+
+    def test_resources_fixed_two_column_grid_and_no_images(self):
+        source = css()
+
+        grid = css_block(source, ".resource-grid")
+        self.assertIn("display: grid", grid)
+        self.assertRegex(
+            grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)"
+        )
+        self.assertRegex(grid, r"gap:\s*0\s+1rem")
+        self.assertNotIn("auto-fit", grid)
+
+        header = css_block(source, ".resource-section-header")
+        self.assertIn("border-bottom: var(--hairline-strong)", header)
+
+        heading = css_block(source, ".resource-section-header h2")
+        self.assertRegex(heading, r"font-size:\s*10px")
+        self.assertIn("text-transform: uppercase", heading)
+        self.assertIn("color: var(--faint)", heading)
+
+        row = css_block(source, ".resource-link")
+        self.assertIn("border-bottom: var(--hairline)", row)
+        self.assertNotIn("border:", row)
+
+        title = css_block(source, ".resource-title")
+        self.assertRegex(title, r"font-size:\s*14px")
+
+        desc = css_block(source, ".resource-desc")
+        self.assertRegex(desc, r"font-size:\s*12px")
+
+        desktop = css_media_block(source, "min-width: 640px")
+        self.assertRegex(
+            desktop,
+            r"\.resource-grid\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
+        )
+
+        page = parse("Resources.html")
+        self.assertEqual(page.root.find_all("img"), [])
+        main = page.root.find_all("main")[0]
+        self.assertEqual(main.find_all("svg"), [])
+
+    def test_resources_shell_and_active_state(self):
+        page = parse("Resources.html")
+
+        sidebars = page.root.find_all("aside", cls="sidebar")
+        self.assertEqual(len(sidebars), 1)
+        sidebar = sidebars[0]
+        self.assertEqual(links_with_class(page, sidebar, "side-link"),
+                         NAV_LINKS)
+        self.assertEqual(social_pairs(sidebar), list(SOCIAL_URLS.items()))
+
+        overlays = [el for el in page.root.find_all("div", cls="mobile-menu")
+                    if el.attrs.get("id") == "mobile-menu"]
+        self.assertEqual(len(overlays), 1)
+        overlay = overlays[0]
+        self.assertIn("hidden", overlay.attrs)
+        self.assertEqual(links_with_class(page, overlay, "mobile-link"),
+                         NAV_LINKS)
+        self.assertEqual(social_pairs(overlay), list(SOCIAL_URLS.items()))
+
+        for root, cls in ((sidebar, "side-link"), (overlay, "mobile-link")):
+            active = [a for a in root.find_all("a", cls=cls)
+                      if a.attrs.get("href") == "Resources.html"]
+            self.assertEqual(len(active), 1)
+            self.assertEqual(active[0].attrs.get("aria-current"), "page")
+            self.assertTrue(active[0].has_class("is-active"))
+            for anchor in root.find_all("a", cls=cls):
+                href = anchor.attrs.get("href")
+                if href != "Resources.html":
                     self.assertNotIn("aria-current", anchor.attrs, href)
                     self.assertFalse(anchor.has_class("is-active"), href)
 
@@ -1146,6 +1577,268 @@ class SiteTask4Tests(unittest.TestCase):
             js,
             r"window\.addEventListener\(\s*['\"]resize['\"]\s*,\s*handleResize\s*\)",
         )
+
+
+NAV_ICON_BY_LABEL = {
+    "profile": "profile",
+    "short about": "short-about",
+    "stack": "stack",
+    "skills": "skills",
+    "contacts": "contact",
+    "projects": "projects",
+    "tools": "tools",
+    "resources": "resources",
+}
+
+
+class NavigationIconTests(unittest.TestCase):
+    def test_nav_icons_precede_labels_on_all_pages(self):
+        for name in PAGES:
+            page = parse(name)
+            for cls in ("side-link", "mobile-link"):
+                anchors = page.root.find_all("a", cls=cls)
+                self.assertEqual(len(anchors), len(NAV_LINKS), (name, cls))
+                for anchor in anchors:
+                    label = collapse(anchor.text()).lower()
+                    self.assertIn(label, NAV_ICON_BY_LABEL, (name, cls))
+                    children = anchor.child_elements
+                    self.assertTrue(children, (name, cls, label))
+                    icon = children[0]
+                    self.assertEqual(icon.tag, "svg", (name, cls, label))
+                    self.assertTrue(icon.has_class("nav-icon"), (name, cls, label))
+                    self.assertEqual(
+                        icon.attrs.get("data-icon"),
+                        NAV_ICON_BY_LABEL[label],
+                        (name, cls, label),
+                    )
+                    self.assertEqual(icon.attrs.get("aria-hidden"), "true")
+                    self.assertEqual(len(anchor.find_all("svg")), 1)
+
+    def test_menu_toggle_is_icon_only(self):
+        for name in PAGES:
+            page = parse(name)
+            toggles = [b for b in page.root.find_all("button")
+                       if b.attrs.get("id") == "menuToggle"]
+            self.assertEqual(len(toggles), 1, name)
+            toggle = toggles[0]
+            self.assertEqual(collapse(toggle.text()), "", name)
+            self.assertEqual(
+                toggle.attrs.get("aria-label"), "Open navigation menu", name
+            )
+            icons = toggle.find_all("svg")
+            self.assertEqual(len(icons), 1, name)
+            self.assertTrue(icons[0].has_class("menu-icon"), name)
+            self.assertEqual(icons[0].attrs.get("data-icon"), "menu", name)
+            self.assertEqual(icons[0].attrs.get("aria-hidden"), "true", name)
+        self.assertNotIn("toggle.textContent", read("scripts.js"))
+
+    def test_icon_layout_styles(self):
+        source = css()
+        side = css_block(source, ".side-link")
+        self.assertIn("gap: 0.6rem", side)
+        side_icon = css_block(source, ".side-link .nav-icon")
+        self.assertRegex(side_icon, r"width:\s*16px")
+        self.assertRegex(side_icon, r"height:\s*16px")
+        mobile = css_block(source, ".mobile-link")
+        self.assertIn("gap: 0.75rem", mobile)
+        mobile_icon = css_block(source, ".mobile-link .nav-icon")
+        self.assertRegex(mobile_icon, r"width:\s*18px")
+        self.assertRegex(mobile_icon, r"height:\s*18px")
+        toggle_icon = css_block(source, ".menu-toggle .menu-icon")
+        self.assertRegex(toggle_icon, r"width:\s*20px")
+        self.assertRegex(toggle_icon, r"height:\s*20px")
+
+
+SKILL_ICONS = {
+    "Java": ["java"],
+    "HTML5": ["html5"],
+    "CSS3": ["css"],
+    "JavaScript": ["javascript"],
+    "OpenCode": ["opencode"],
+    "GitHub Copilot": ["githubcopilot"],
+    "Visual Studio Code": ["visualstudio"],
+    "Figma": ["figma"],
+    "Android Studio": ["androidstudio"],
+    "Git & GitHub": ["git", "github"],
+}
+DARK_ICON_FILLS = {"#000000", "#444444", "#181717", "#663399"}
+
+
+class SkillsIconTests(unittest.TestCase):
+    def test_skill_icons_precede_labels(self):
+        page = parse("index.html")
+        sections = {s.attrs.get("id"): s
+                    for s in page.root.find_all("section", cls="section")}
+        stack_cards = sections["stack"].find_all("article", cls="skill-card")
+        self.assertEqual(len(stack_cards), 1)
+        groups = stack_cards[0].find_all("div", cls="stack-group")
+        self.assertEqual(len(groups), 2)
+        for group in groups:
+            for item in group.find_all("li"):
+                label = collapse(item.text())
+                self.assertIn(label, SKILL_ICONS, label)
+                children = item.child_elements
+                self.assertTrue(children, label)
+                wrapper = children[0]
+                self.assertTrue(wrapper.has_class("skill-icons"), label)
+                self.assertEqual(wrapper.attrs.get("aria-hidden"), "true", label)
+                icons = wrapper.find_all("svg")
+                self.assertEqual(
+                    [icon.attrs.get("data-icon") for icon in icons],
+                    SKILL_ICONS[label],
+                    label,
+                )
+                for icon in icons:
+                    self.assertTrue(icon.has_class("skill-icon"), label)
+                    self.assertEqual(icon.attrs.get("aria-hidden"), "true", label)
+                    self.assertEqual(icon.find_all("title"), [], label)
+        skills_cards = sections["skills"].find_all("article", cls="skill-card")
+        self.assertEqual(len(skills_cards), 2)
+        for card in skills_cards:
+            self.assertEqual(card.find_all("svg"), [])
+
+    def test_skill_icon_colors_visible_on_dark_background(self):
+        page = parse("index.html")
+        stack = [s for s in page.root.find_all("section", cls="section")
+                 if s.attrs.get("id") == "stack"][0]
+        fills = []
+        for node in stack.iter():
+            fill = node.attrs.get("fill")
+            if fill is not None:
+                fills.append(fill.lower())
+        self.assertNotIn("#000000", fills)
+        self.assertNotIn("#444444", fills)
+        self.assertNotIn("#181717", fills)
+        self.assertNotIn("#663399", fills)
+        self.assertIn("currentcolor", fills)
+        self.assertIn("#b589d6", fills)
+
+    def test_skill_icon_styles(self):
+        source = css()
+        row = css_block(source, ".skill-list li")
+        self.assertIn("display: flex", row)
+        self.assertIn("align-items: center", row)
+        self.assertIn("gap: 0.6rem", row)
+        icons = css_block(source, ".skill-icons")
+        self.assertIn("display: inline-flex", icons)
+        self.assertIn("gap: 0.3rem", icons)
+        icon = css_block(source, ".skill-icon")
+        self.assertRegex(icon, r"width:\s*18px")
+        self.assertRegex(icon, r"height:\s*18px")
+
+
+class StackPageTests(unittest.TestCase):
+    def test_home_stack_combined_card_and_view_all(self):
+        page = parse("index.html")
+        stack = [s for s in page.root.find_all("section", cls="section")
+                 if s.attrs.get("id") == "stack"][0]
+        cards = stack.find_all("article", cls="skill-card")
+        self.assertEqual(len(cards), 1)
+        self.assertTrue(cards[0].has_class("stack-card"))
+        groups = cards[0].find_all("div", cls="stack-group")
+        self.assertEqual(len(groups), 2)
+        headings = [collapse(g.find_all("h3")[0].text()) for g in groups]
+        self.assertEqual(headings, [
+            "01 TECHNOLOGIES",
+            "02 TOOLS & PLATFORMS",
+        ])
+        head_rows = stack.find_all("div", cls="section-head-row")
+        self.assertEqual(len(head_rows), 1)
+        self.assertEqual(len(head_rows[0].find_all("h2")), 1)
+        links = head_rows[0].find_all("a", cls="stack-view-all")
+        self.assertEqual(len(links), 1)
+        self.assertEqual(links[0].attrs.get("href"), "Stack.html")
+        self.assertTrue(links[0].has_class("btn-quiet"))
+        self.assertEqual(collapse(links[0].text()).lower(), "view all ↗")
+        self.assertEqual(cards[0].find_all("a", cls="stack-view-all"), [])
+
+    def test_stack_page_lists_all_stack_items(self):
+        home = parse("index.html")
+        home_stack = [s for s in home.root.find_all("section", cls="section")
+                      if s.attrs.get("id") == "stack"][0]
+        expected_items = {collapse(li.text()) for li in home_stack.find_all("li")}
+
+        page = parse("Stack.html")
+        h1s = page.root.find_all("h1")
+        self.assertEqual(len(h1s), 1)
+        self.assertEqual(collapse(h1s[0].text()).lower(), "stack")
+        cards = page.root.find_all("section", cls="stack-category")
+        self.assertEqual(len(cards), 3)
+        self.assertEqual(page.root.find_all("article", cls="skill-card"), [])
+        headings = [collapse(card.find_all("h3")[0].text()) for card in cards]
+        self.assertEqual(headings, [
+            "FRONTEND",
+            "BACKEND",
+            "DEVELOPER TOOLS",
+        ])
+        grouped = [
+            {collapse(li.text()) for li in card.find_all("li")}
+            for card in cards
+        ]
+        self.assertEqual(grouped[0], {"HTML5", "CSS3", "JavaScript"})
+        self.assertEqual(grouped[1], {"Java"})
+        self.assertEqual(grouped[2], {
+            "OpenCode", "GitHub Copilot", "Visual Studio Code",
+            "Figma", "Android Studio", "Git & GitHub",
+        })
+        actual_items = set().union(*grouped)
+        self.assertEqual(actual_items, expected_items)
+        chips = page.root.find_all("li", cls="stack-chip")
+        self.assertEqual(len(chips), len(expected_items))
+        for chip in chips:
+            label = collapse(chip.text())
+            children = chip.child_elements
+            self.assertTrue(children, label)
+            wrapper = children[0]
+            self.assertTrue(wrapper.has_class("skill-icons"), label)
+            self.assertEqual(wrapper.attrs.get("aria-hidden"), "true", label)
+            icons = wrapper.find_all("svg")
+            self.assertEqual(
+                [icon.attrs.get("data-icon") for icon in icons],
+                SKILL_ICONS[label],
+                label,
+            )
+
+    def test_stack_layout_styles(self):
+        source = css()
+        card = css_block(source, ".stack-card")
+        self.assertIn("grid-column: 1 / -1", card)
+        self.assertIn("width: 100%", card)
+        stack_list = css_block(source, "#stack-list")
+        self.assertIn("padding-top: clamp(1.5rem, 3vw, 2rem)", stack_list)
+        categories = css_block(source, ".stack-category-list")
+        self.assertIn("display: grid", categories)
+        chips = css_block(source, ".stack-chip-list")
+        self.assertIn("display: flex", chips)
+        self.assertIn("flex-wrap: wrap", chips)
+        chip = css_block(source, ".stack-chip")
+        self.assertIn("gap: 0.5rem", chip)
+        self.assertIn("min-height: 44px", chip)
+        self.assertIn("border-radius: var(--radius-small)", chip)
+        groups = css_block(source, ".stack-groups")
+        self.assertIn("display: grid", groups)
+        self.assertIn("width: 100%", groups)
+        self.assertRegex(
+            groups,
+            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
+        )
+        group = css_block(source, ".stack-group")
+        self.assertIn("padding-right: 0.85rem", group)
+        separator = css_block(source, ".stack-group + .stack-group")
+        self.assertIn("border-left: var(--hairline)", separator)
+        self.assertIn("padding-left: 0.85rem", separator)
+        self.assertNotIn("border-top", separator)
+        row = css_block(source, ".section-head-row")
+        self.assertIn("display: flex", row)
+        self.assertIn("justify-content: space-between", row)
+        view_all = css_block(source, ".stack-view-all")
+        self.assertIn("white-space: nowrap", view_all)
+        self.assertNotIn("flex-direction: column", view_all)
+        self.assertNotIn("border", view_all)
+        scoped = css_block(source, ".section-head-row .stack-view-all")
+        self.assertIn("min-height: 0", scoped)
+        self.assertIn("line-height: 1.4", scoped)
+        self.assertIn("padding-block: 0", scoped)
 
 
 if __name__ == "__main__":

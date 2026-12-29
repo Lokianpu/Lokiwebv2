@@ -313,6 +313,7 @@ a:hover {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   min-height: 36px;
   padding: 0.25rem 0.5rem 0.25rem 1rem;
   border-radius: var(--radius-minimal);
@@ -322,6 +323,12 @@ a:hover {
   color: var(--muted);
   text-decoration: none;
   transition: color var(--t-micro) ease, background-color var(--t-micro) ease;
+}
+
+.side-link .nav-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .side-link::before {
@@ -425,7 +432,7 @@ a:hover {
   flex: none;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.75rem;
+  padding: 0;
   border: var(--hairline-strong);
   border-radius: var(--radius-small);
   background: transparent;
@@ -438,6 +445,11 @@ a:hover {
   cursor: pointer;
   transition: background-color var(--t-micro) ease,
     border-color var(--t-micro) ease, color var(--t-micro) ease;
+}
+
+.menu-toggle .menu-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .menu-toggle:hover {
@@ -493,6 +505,7 @@ a:hover {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   min-height: 44px;
   padding: 0.25rem 0.5rem 0.25rem 1.5rem;
   border-radius: var(--radius-minimal);
@@ -504,6 +517,12 @@ a:hover {
   color: var(--muted);
   text-decoration: none;
   transition: color var(--t-micro) ease, background-color var(--t-micro) ease;
+}
+
+.mobile-link .nav-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 .mobile-link::before {
@@ -840,6 +859,105 @@ a:hover {
   background: var(--surface);
 }
 
+.stack-card {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+#stack-list {
+  padding-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+.stack-category-list {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2rem);
+}
+
+.stack-category-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stack-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.stack-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: var(--hairline-strong);
+  border-radius: var(--radius-small);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink);
+  transition: color var(--t-micro) ease,
+    border-color var(--t-micro) ease,
+    background-color var(--t-micro) ease;
+}
+
+.stack-chip:hover {
+  border-color: var(--accent);
+  background: var(--bg-elev);
+  color: var(--accent-text);
+}
+
+.stack-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  column-gap: 0;
+}
+
+.stack-group {
+  min-width: 0;
+  padding-right: 0.85rem;
+}
+
+.stack-group + .stack-group {
+  padding-right: 0;
+  padding-left: 0.85rem;
+  border-left: var(--hairline);
+}
+
+.stack-group .skill-list {
+  width: 100%;
+}
+
+.section-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.section-head-row .section-head {
+  margin-bottom: 0;
+}
+
+.stack-view-all {
+  flex: none;
+  white-space: nowrap;
+}
+
+.section-head-row .stack-view-all {
+  min-height: 0;
+  line-height: 1.4;
+  padding-block: 0;
+}
+
 .skill-title {
   display: flex;
   align-items: baseline;
@@ -860,12 +978,38 @@ a:hover {
 }
 
 .skill-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.55rem 0;
   border-bottom: var(--hairline);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
   color: var(--ink);
+}
+
+.skill-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+}
+
+.skill-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.skill-icon[data-icon="java"] {
+  width: 22px;
+  height: 22px;
+}
+
+.skill-icon[data-icon="opencode"] {
+  width: 15px;
+  height: 15px;
 }
 
 .skill-list li:last-child {
@@ -1079,6 +1223,360 @@ a:hover {
 }
 
 /* ==========================================================================
+   Tools showroom
+   ========================================================================== */
+.page-intro {
+  max-width: 38rem;
+  margin: -1.5rem 0 0;
+  color: var(--muted);
+}
+
+.gear-section {
+  padding-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+.gear-section-header {
+  margin-bottom: 0.75rem;
+}
+
+.gear-section-header h2 {
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.gear-section-header p,
+.gear-list-group p {
+  margin-top: 0.2rem;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.gear-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gear-card-link:focus-visible .gear-card {
+  border-color: var(--line-strong);
+  box-shadow: inset 2px 0 0 var(--accent-text);
+}
+
+.gear-card {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--hairline);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+  transition: border-color var(--t-micro) ease, box-shadow var(--t-micro) ease;
+}
+
+.gear-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: inset 2px 0 0 var(--accent-text);
+}
+
+.gear-image-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  padding: 0.6rem;
+  border-bottom: var(--hairline);
+  background: var(--bg-elev);
+}
+
+.gear-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gear-card-copy {
+  min-height: 3.75rem;
+  padding: 0.65rem 0.7rem 0.75rem;
+}
+
+.gear-name {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  transition: color var(--t-micro) ease;
+}
+
+.gear-card:hover .gear-name {
+  color: var(--accent-text);
+}
+
+.gear-spec {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.gear-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.gear-list-group {
+  padding-top: 0.6rem;
+  border-top: var(--hairline);
+}
+
+.gear-list-group h3 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.gear-list-group ul {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.gear-list-group li {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Projects cards
+   ========================================================================== */
+.project-section {
+  padding-top: clamp(1.75rem, 3.5vw, 2.25rem);
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+  border: var(--hairline);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+  transition: border-color var(--t-micro) ease, box-shadow var(--t-micro) ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: inset 2px 0 0 var(--accent-text);
+}
+
+.project-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.project-title {
+  margin-top: 0.35rem;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.project-desc {
+  margin-top: 0.55rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.project-card .tag-list {
+  margin-top: 0.85rem;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--t-micro) ease;
+}
+
+.project-link:hover,
+.project-link:focus-visible {
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
+   Resources directory
+   ========================================================================== */
+.resource-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.resource-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  border: var(--hairline);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--t-micro) ease, border-color var(--t-micro) ease, background-color var(--t-micro) ease;
+}
+
+.resource-nav a:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.resource-section {
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+}
+
+.resource-section-header {
+  margin-bottom: 0;
+  padding-bottom: 0.55rem;
+  border-bottom: var(--hairline-strong);
+}
+
+.resource-section-header h2 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.resource-section-header p {
+  margin-top: 0.25rem;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.resource-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.resource-link {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.75rem;
+  min-width: 0;
+  padding: 0.95rem 0.4rem 0.95rem 0.55rem;
+  border-bottom: var(--hairline);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--t-micro) ease, box-shadow var(--t-micro) ease;
+}
+
+.resource-link:hover,
+.resource-link:focus-visible {
+  background: var(--surface);
+  box-shadow: inset 2px 0 0 var(--accent-text);
+}
+
+.resource-title {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: color var(--t-micro) ease;
+}
+
+.resource-meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.resource-desc {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.resource-arrow {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  color: var(--faint);
+  transition: color var(--t-micro) ease;
+}
+
+.resource-link:hover .resource-title,
+.resource-link:focus-visible .resource-title {
+  color: var(--accent-text);
+}
+
+.resource-link:hover .resource-arrow,
+.resource-link:focus-visible .resource-arrow {
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
    Motion
    ========================================================================== */
 @keyframes fade-up {
@@ -1108,12 +1606,16 @@ a:hover {
   --stagger: 70ms;
 }
 
-#skills {
+#stack {
   --stagger: 140ms;
 }
 
-#contacts {
+#skills {
   --stagger: 210ms;
+}
+
+#contacts {
+  --stagger: 280ms;
 }
 
 .page-header {
@@ -1137,11 +1639,22 @@ a:hover {
   }
 }
 
+@media (min-width: 420px) {
+  .gear-grid,
+  .gear-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 560px) {
   .contact-row {
     grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: 0.85rem;
     align-items: start;
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1167,6 +1680,15 @@ a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.85rem;
   }
+
+  .gear-grid,
+  .gear-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 760px) {
@@ -1186,6 +1708,10 @@ a:hover {
 
   .facts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

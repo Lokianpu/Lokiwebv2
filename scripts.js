@@ -32,7 +32,6 @@
     function setToggleState(open) {
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       toggle.setAttribute('aria-label', open ? labelClose : labelOpen);
-      toggle.textContent = open ? 'close' : 'menu';
     }
 
     function updateMenuTop() {
@@ -129,7 +128,7 @@
   }
 
   function initScrollSpy() {
-    var ids = ['profile', 'about', 'skills', 'contacts'];
+    var ids = ['profile', 'about', 'stack', 'skills', 'contacts'];
     var sections = [];
     var links = [];
 
