@@ -330,13 +330,24 @@ class SiteTask1Tests(unittest.TestCase):
                 if el.attrs.get("name") == "color-scheme"]
         self.assertTrue(any(el.attrs.get("content") == "dark" for el in meta))
 
-        font_links = [el for el in page.root.find_all("link")
-                      if "fonts.googleapis.com/css" in el.attrs.get("href", "")]
-        self.assertEqual(len(font_links), 1)
-        font_href = font_links[0].attrs["href"]
-        for family in ("Geist", "Geist+Mono", "Source+Serif+4"):
-            self.assertIn(family, font_href)
-        self.assertNotIn("Geist+Pixel", font_href)
+        remote_fonts = [el for el in page.root.find_all("link")
+                        if "fonts.googleapis.com" in el.attrs.get("href", "")
+                        or "fonts.gstatic.com" in el.attrs.get("href", "")]
+        self.assertEqual(remote_fonts, [])
+        source = css()
+        for family in ("Geist", "Geist Mono", "Source Serif 4"):
+            self.assertIn('font-family: "%s";' % family, source)
+        for font_file in (
+            "geist-latin-wght-normal.woff2",
+            "geist-latin-ext-wght-normal.woff2",
+            "geist-mono-latin-wght-normal.woff2",
+            "geist-mono-latin-ext-wght-normal.woff2",
+            "source-serif-4-latin-opsz-normal.woff2",
+            "source-serif-4-latin-ext-opsz-normal.woff2",
+        ):
+            self.assertIn("resources/fonts/%s" % font_file, source)
+            self.assertTrue((ROOT / "resources/fonts" / font_file).is_file())
+        self.assertNotIn("Geist+Pixel", source)
         self.assertNotIn("font-awesome", raw_lower)
         self.assertNotIn("cdnjs", raw_lower)
 
@@ -410,9 +421,9 @@ class SiteTask1Tests(unittest.TestCase):
         facts = dict(zip(labels, values))
         expected_facts = {
             "Location": "Philippines based",
-            "Specialization": "Backend, frontend, and tech support",
-            "Availability": "Open for freelance projects and tech support",
-            "Current Role": "Junior Developer",
+            "Specialization": "UI/UX design & tech support",
+            "Availability": "Open for freelance projects",
+            "Current Role": "Student - Junior Developer",
         }
         self.assertEqual(len(labels), 4)
         for label, value in expected_facts.items():
@@ -449,8 +460,8 @@ class SiteTask1Tests(unittest.TestCase):
             collapse(profile.find_all("h1")[0].text()).lower(),
             "jansen talento almoete",
         )
-        self.assertIn("Full Stack Developer | Tech Support", profile_text)
-        self.assertIn("open for freelance projects and tech support",
+        self.assertIn("Junior Developer | Tech Support", profile_text)
+        self.assertIn("open for freelance",
                       profile_text)
         profile_links = profile.find_all("a")
         profile_hrefs = [a.attrs.get("href") for a in profile_links]
@@ -461,7 +472,7 @@ class SiteTask1Tests(unittest.TestCase):
         for href in SOCIAL_URLS.values():
             self.assertIn(href, profile_hrefs)
         profile_imgs = [img for img in profile.find_all("img")
-                        if img.attrs.get("src") == "img/mypic.jpg"]
+                        if img.attrs.get("src") == "resources/img/Mypic.jpg"]
         self.assertEqual(len(profile_imgs), 1)
         profile_img = profile_imgs[0]
         self.assertEqual(profile_img.attrs.get("alt"), "Jansen Talento Almoete")
@@ -487,8 +498,8 @@ class SiteTask1Tests(unittest.TestCase):
             + sections["skills"].find_all("li")
         ]
         expected_skills = [
-            "Java", "HTML5", "CSS3", "JavaScript",
-            "OpenCode", "GitHub Copilot", "Visual Studio Code",
+            "Java", "MySQL", "HTML5", "CSS3", "JavaScript",
+            "OpenCode", "Visual Studio Code",
             "Figma", "Android Studio", "Git & GitHub",
             "Technical Troubleshooting", "OS and Software Installation",
             "System Maintenance", "Hardware Repair", "Tech Consultant",
@@ -496,7 +507,7 @@ class SiteTask1Tests(unittest.TestCase):
             "Quality Output", "Project Management", "Attention to Detail",
         ]
         self.assertEqual(skill_items, expected_skills)
-        for spot in ("Java", "OmniRoute", "Hardware Repair", "Attention to Detail"):
+        for spot in ("Java", "MySQL", "Hardware Repair", "Attention to Detail"):
             self.assertIn(spot, text)
 
         hrefs = [href for href, _attrs in page.links]
@@ -511,7 +522,7 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertTrue(live_regions)
 
         imgs = [img for img in page.root.find_all("img")
-                if img.attrs.get("src") == "img/mypic.jpg"]
+                if img.attrs.get("src") == "resources/img/Mypic.jpg"]
         self.assertEqual(len(imgs), 1)
         img = imgs[0]
         self.assertEqual(img.attrs.get("alt"), "Jansen Talento Almoete")
@@ -538,8 +549,11 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion: reduce", flat)
         self.assertIn("1024px", source)
         self.assertTrue(css_block(source, ".skip-link"))
-        for legacy in ("liquid-glass", "Arial", "#4facfe",
-                       "background.jpg", "font-awesome", "cdnjs"):
+        for legacy in (
+            "liquid-glass", "Arial", "#4facfe", "background.jpg",
+            "font-awesome", "cdnjs", ".empty-state", ".pill",
+            ".pill-accent", ".mono-label", ".sr-only", "--t-hover",
+        ):
             self.assertNotIn(legacy, source)
 
     def test_narrow_centered_shell_layout(self):
@@ -593,7 +607,7 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertEqual(len(profiles), 1)
         profile_imgs = profiles[0].find_all("img")
         self.assertEqual(len(profile_imgs), 1)
-        self.assertEqual(profile_imgs[0].attrs.get("src"), "img/mypic.jpg")
+        self.assertEqual(profile_imgs[0].attrs.get("src"), "resources/img/Mypic.jpg")
 
         source = css()
         photo_img = css_block(source, ".profile-photo img")
@@ -624,7 +638,7 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertRegex(css_block(source, ".section-head"),
                          r"font-size:\s*11px")
         self.assertRegex(
-            css_block(source, ".group-label, .mono-label"),
+            css_block(source, ".group-label"),
             r"font-size:\s*9\.5px",
         )
         for selector in ("#profile h1", ".page-title"):
@@ -893,13 +907,13 @@ class SiteTask3Tests(unittest.TestCase):
         self.assertEqual(len(cards), 4)
 
         expected = [
-            ("img/macbook-air-m1-rose-gold.jpeg",
+            ("resources/img/macbook-air-m1-rose-gold.jpeg",
              "MacBook Air M1 — Rose Gold, 256GB"),
-            ("img/iphone-13-pro-silver.png",
+            ("resources/img/iphone-13-pro-silver.png",
              "iPhone 13 Pro — Silver, 128GB"),
-            ("img/north-face-borealis-classic.png",
+            ("resources/img/north-face-borealis-classic.png",
              "The North Face Borealis Classic"),
-            ("img/tangzu-wan-er-sg2-red-lion.jpeg",
+            ("resources/img/tangzu-wan-er-sg2-red-lion.jpeg",
              "Tangzu Wan’er SG2 Red Lion Edition"),
         ]
 
@@ -998,7 +1012,9 @@ class SiteTask3Tests(unittest.TestCase):
         source = page.css()
         grid = css_block(source, ".gear-grid")
         self.assertIn("display: grid", grid)
-        self.assertRegex(grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)")
+        self.assertRegex(
+            grid, r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)"
+        )
         self.assertNotIn("auto-fit", grid)
 
         list_grid = css_block(source, ".gear-list")
@@ -1009,9 +1025,10 @@ class SiteTask3Tests(unittest.TestCase):
         medium = css_media_block(source, "min-width: 420px")
         self.assertRegex(
             medium,
-            r"\.gear-grid,\s*\.gear-list\s*\{\s*"
+            r"\.gear-list\s*\{\s*"
             r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
         )
+        self.assertNotRegex(medium, r"\.gear-grid")
 
         desktop = css_media_block(source, "min-width: 640px")
         self.assertRegex(
@@ -1145,6 +1162,36 @@ class ResourcePageTests(unittest.TestCase):
                         "design system",
                         "Google's open-source design system with guidelines, styles, and components for user-friendly interfaces.",
                     ),
+                    (
+                        "Lucide",
+                        "https://lucide.dev/",
+                        "icons",
+                        "Open-source library of consistent, customizable SVG icons.",
+                    ),
+                    (
+                        "Simple Icons",
+                        "https://simpleicons.org/?q=g+it",
+                        "icons",
+                        "Free SVG icons for popular brands.",
+                    ),
+                    (
+                        "SVG Repo — Java Vectors",
+                        "https://www.svgrepo.com/vectors/java/multicolor/",
+                        "vectors",
+                        "Open-licensed multicolor Java SVG icons and vectors.",
+                    ),
+                    (
+                        "Fontsource",
+                        "https://fontsource.org/",
+                        "fonts",
+                        "Browse and self-host open-source web fonts with CSS and npm packages.",
+                    ),
+                    (
+                        "Grainrad",
+                        "https://grainrad.com/",
+                        "web tool",
+                        "WebGPU-powered ASCII, dithering, and retro visual effects.",
+                    ),
                 ],
             ),
             (
@@ -1206,7 +1253,7 @@ class ResourcePageTests(unittest.TestCase):
             self.assertEqual(rows, items, sid)
             self.assertGreaterEqual(len(rows), 1, sid)
             total_links += len(rows)
-        self.assertEqual(total_links, 9)
+        self.assertEqual(total_links, 14)
         self.assertEqual(page.root.find_all(cls="resource-empty"), [])
 
         navs = page.root.find_all("nav", cls="resource-nav")
@@ -1377,14 +1424,12 @@ class SiteTask4Tests(unittest.TestCase):
             self.assertEqual(len(metas), 1, name)
             self.assertEqual(metas[0].attrs.get("content"), "dark", name)
 
-            font_links = [el for el in page.root.find_all("link")
-                          if "fonts.googleapis.com/css" in el.attrs.get("href", "")]
-            self.assertEqual(len(font_links), 1, name)
-            font_href = font_links[0].attrs["href"]
-            self.assertEqual(font_href.count("family="), 3, name)
-            for family in ("Geist", "Geist+Mono", "Source+Serif+4"):
-                self.assertIn(family, font_href, name)
-            self.assertNotIn("Geist+Pixel", font_href, name)
+            remote_fonts = [el for el in page.root.find_all("link")
+                            if "fonts.googleapis.com" in el.attrs.get("href", "")
+                            or "fonts.gstatic.com" in el.attrs.get("href", "")]
+            self.assertEqual(remote_fonts, [], name)
+            self.assertNotIn("fonts.googleapis.com", page.raw, name)
+            self.assertNotIn("fonts.gstatic.com", page.raw, name)
             self.assertNotIn("font-awesome", page.raw.lower(), name)
             self.assertNotIn("cdnjs", page.raw.lower(), name)
 
@@ -1515,7 +1560,10 @@ class SiteTask4Tests(unittest.TestCase):
 
             live_regions = [el for el in page.root.iter()
                             if el.attrs.get("aria-live") == "polite"]
-            self.assertGreaterEqual(len(live_regions), 1, name)
+            if name == "index.html":
+                self.assertGreaterEqual(len(live_regions), 1, name)
+            else:
+                self.assertEqual(live_regions, [], name)
 
         home = parse("index.html")
         sections = home.root.find_all("section", cls="section")
@@ -1604,7 +1652,7 @@ class NavigationIconTests(unittest.TestCase):
                     children = anchor.child_elements
                     self.assertTrue(children, (name, cls, label))
                     icon = children[0]
-                    self.assertEqual(icon.tag, "svg", (name, cls, label))
+                    self.assertEqual(icon.tag, "span", (name, cls, label))
                     self.assertTrue(icon.has_class("nav-icon"), (name, cls, label))
                     self.assertEqual(
                         icon.attrs.get("data-icon"),
@@ -1612,7 +1660,7 @@ class NavigationIconTests(unittest.TestCase):
                         (name, cls, label),
                     )
                     self.assertEqual(icon.attrs.get("aria-hidden"), "true")
-                    self.assertEqual(len(anchor.find_all("svg")), 1)
+                    self.assertEqual(len(anchor.find_all("svg")), 0)
 
     def test_menu_toggle_is_icon_only(self):
         for name in PAGES:
@@ -1625,12 +1673,38 @@ class NavigationIconTests(unittest.TestCase):
             self.assertEqual(
                 toggle.attrs.get("aria-label"), "Open navigation menu", name
             )
-            icons = toggle.find_all("svg")
+            icons = toggle.find_all("span")
             self.assertEqual(len(icons), 1, name)
             self.assertTrue(icons[0].has_class("menu-icon"), name)
             self.assertEqual(icons[0].attrs.get("data-icon"), "menu", name)
             self.assertEqual(icons[0].attrs.get("aria-hidden"), "true", name)
         self.assertNotIn("toggle.textContent", read("scripts.js"))
+
+    def test_local_svg_masks_cover_all_navigation_icons(self):
+        masks = {
+            "menu": "resources/icons/menu.svg",
+            "profile": "resources/icons/profile.svg",
+            "short-about": "resources/icons/short about.svg",
+            "stack": "resources/icons/stack.svg",
+            "skills": "resources/icons/skills.svg",
+            "contact": "resources/icons/contact.svg",
+            "projects": "resources/icons/projects.svg",
+            "tools": "resources/icons/tools.svg",
+            "resources": "resources/icons/resources.svg",
+        }
+        source = css()
+        for name, path in masks.items():
+            selector = ".menu-icon" if name == "menu" else ".nav-icon"
+            block = css_block(source, selector + '[data-icon="' + name + '"]')
+            escaped_path = re.escape(path)
+            self.assertRegex(
+                block,
+                r"--icon-mask:\s*url\([\"']?" + escaped_path + r"[\"']?\)",
+            )
+        shared = css_block(source, ".nav-icon,\n.menu-icon")
+        self.assertRegex(shared, r"-webkit-mask:\s*var\(--icon-mask\)")
+        self.assertRegex(shared, r"mask:\s*var\(--icon-mask\)")
+        self.assertIn("background-color: currentColor", shared)
 
     def test_icon_layout_styles(self):
         source = css()
@@ -1648,18 +1722,36 @@ class NavigationIconTests(unittest.TestCase):
         self.assertRegex(toggle_icon, r"width:\s*20px")
         self.assertRegex(toggle_icon, r"height:\s*20px")
 
+    def test_mobile_menu_link_type_size(self):
+        mobile = css_block(css(), ".mobile-link")
+        self.assertRegex(mobile, r"font-size:\s*14px")
+        self.assertRegex(mobile, r"min-height:\s*44px")
+
 
 SKILL_ICONS = {
     "Java": ["java"],
     "HTML5": ["html5"],
     "CSS3": ["css"],
     "JavaScript": ["javascript"],
+    "Next.js": ["nextdotjs"],
+    "Tailwind CSS": ["tailwindcss"],
+    "Node.js": ["nodedotjs"],
+    "MySQL": ["mysql"],
+    "PostgreSQL": ["postgresql"],
+    "AWS": ["amazonwebservices"],
+    "Docker": ["docker"],
     "OpenCode": ["opencode"],
     "GitHub Copilot": ["githubcopilot"],
     "Visual Studio Code": ["visualstudio"],
     "Figma": ["figma"],
     "Android Studio": ["androidstudio"],
     "Git & GitHub": ["git", "github"],
+    "OpenAI": ["openai"],
+    "Anthropic": ["anthropic"],
+    "Hugging Face": ["huggingface"],
+    "Claude Code": ["claudecode"],
+    "Codex": ["codex"],
+    "JetBrains IntelliJ IDEA": ["intellijidea"],
 }
 DARK_ICON_FILLS = {"#000000", "#444444", "#181717", "#663399"}
 
@@ -1682,7 +1774,8 @@ class SkillsIconTests(unittest.TestCase):
                 wrapper = children[0]
                 self.assertTrue(wrapper.has_class("skill-icons"), label)
                 self.assertEqual(wrapper.attrs.get("aria-hidden"), "true", label)
-                icons = wrapper.find_all("svg")
+                icons = wrapper.find_all("img")
+                self.assertEqual(wrapper.find_all("svg"), [], label)
                 self.assertEqual(
                     [icon.attrs.get("data-icon") for icon in icons],
                     SKILL_ICONS[label],
@@ -1691,7 +1784,10 @@ class SkillsIconTests(unittest.TestCase):
                 for icon in icons:
                     self.assertTrue(icon.has_class("skill-icon"), label)
                     self.assertEqual(icon.attrs.get("aria-hidden"), "true", label)
-                    self.assertEqual(icon.find_all("title"), [], label)
+                    self.assertEqual(icon.attrs.get("alt"), "", label)
+                    src = icon.attrs.get("src", "")
+                    self.assertTrue(src.startswith("resources/icons/techicon/"), src)
+                    self.assertTrue((ROOT / src).is_file(), src)
         skills_cards = sections["skills"].find_all("article", cls="skill-card")
         self.assertEqual(len(skills_cards), 2)
         for card in skills_cards:
@@ -1701,17 +1797,14 @@ class SkillsIconTests(unittest.TestCase):
         page = parse("index.html")
         stack = [s for s in page.root.find_all("section", cls="section")
                  if s.attrs.get("id") == "stack"][0]
-        fills = []
-        for node in stack.iter():
-            fill = node.attrs.get("fill")
-            if fill is not None:
-                fills.append(fill.lower())
-        self.assertNotIn("#000000", fills)
-        self.assertNotIn("#444444", fills)
-        self.assertNotIn("#181717", fills)
-        self.assertNotIn("#663399", fills)
-        self.assertIn("currentcolor", fills)
-        self.assertIn("#b589d6", fills)
+        srcs = {img.attrs.get("src") for img in stack.find_all("img")}
+        self.assertTrue(srcs)
+        for src in srcs:
+            self.assertTrue(src.startswith("resources/icons/techicon/"), src)
+            svg = (ROOT / src).read_text(encoding="utf-8").lower()
+            for dark in DARK_ICON_FILLS:
+                self.assertNotIn(f'fill="{dark}"', svg, src)
+            self.assertNotIn('stroke="currentcolor"', svg, src)
 
     def test_skill_icon_styles(self):
         source = css()
@@ -1763,28 +1856,36 @@ class StackPageTests(unittest.TestCase):
         self.assertEqual(len(h1s), 1)
         self.assertEqual(collapse(h1s[0].text()).lower(), "stack")
         cards = page.root.find_all("section", cls="stack-category")
-        self.assertEqual(len(cards), 3)
+        self.assertEqual(len(cards), 4)
         self.assertEqual(page.root.find_all("article", cls="skill-card"), [])
         headings = [collapse(card.find_all("h3")[0].text()) for card in cards]
         self.assertEqual(headings, [
             "FRONTEND",
             "BACKEND",
+            "DEVOPS & CLOUD",
             "DEVELOPER TOOLS",
         ])
         grouped = [
             {collapse(li.text()) for li in card.find_all("li")}
             for card in cards
         ]
-        self.assertEqual(grouped[0], {"HTML5", "CSS3", "JavaScript"})
-        self.assertEqual(grouped[1], {"Java"})
-        self.assertEqual(grouped[2], {
+        self.assertEqual(grouped[0], {
+            "HTML5", "CSS3", "JavaScript", "Next.js", "Tailwind CSS",
+        })
+        self.assertEqual(grouped[1], {
+            "Java", "Node.js", "MySQL", "PostgreSQL",
+        })
+        self.assertEqual(grouped[2], {"AWS", "Docker"})
+        self.assertEqual(grouped[3], {
             "OpenCode", "GitHub Copilot", "Visual Studio Code",
             "Figma", "Android Studio", "Git & GitHub",
+            "OpenAI", "Anthropic", "Hugging Face",
+            "Claude Code", "Codex", "JetBrains IntelliJ IDEA",
         })
         actual_items = set().union(*grouped)
-        self.assertEqual(actual_items, expected_items)
+        self.assertTrue(expected_items.issubset(actual_items))
         chips = page.root.find_all("li", cls="stack-chip")
-        self.assertEqual(len(chips), len(expected_items))
+        self.assertEqual(len(chips), 23)
         for chip in chips:
             label = collapse(chip.text())
             children = chip.child_elements
@@ -1792,12 +1893,20 @@ class StackPageTests(unittest.TestCase):
             wrapper = children[0]
             self.assertTrue(wrapper.has_class("skill-icons"), label)
             self.assertEqual(wrapper.attrs.get("aria-hidden"), "true", label)
-            icons = wrapper.find_all("svg")
+            icons = wrapper.find_all("img")
+            self.assertEqual(wrapper.find_all("svg"), [], label)
             self.assertEqual(
                 [icon.attrs.get("data-icon") for icon in icons],
                 SKILL_ICONS[label],
                 label,
             )
+            for icon in icons:
+                self.assertTrue(icon.has_class("skill-icon"), label)
+                self.assertEqual(icon.attrs.get("aria-hidden"), "true", label)
+                self.assertEqual(icon.attrs.get("alt"), "", label)
+                src = icon.attrs.get("src", "")
+                self.assertTrue(src.startswith("resources/icons/techicon/"), src)
+                self.assertTrue((ROOT / src).is_file(), src)
 
     def test_stack_layout_styles(self):
         source = css()

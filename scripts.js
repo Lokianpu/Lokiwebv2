@@ -311,9 +311,37 @@
     });
   }
 
+  function initAboutMascot() {
+    var copy = document.querySelector('.about-copy');
+    var mascot = copy ? copy.querySelector('.about-mascot') : null;
+    var last = copy ? copy.querySelector('p:last-of-type') : null;
+    if (!copy || !mascot || !last) return;
+
+    function align() {
+      for (var i = 0; i < 8; i++) {
+        var rect = mascot.getBoundingClientRect();
+        var height = Math.max(140, last.getBoundingClientRect().bottom - rect.top);
+        if (Math.abs(height - rect.height) < 0.5) break;
+        mascot.style.height = height + 'px';
+      }
+    }
+
+    align();
+    window.addEventListener('load', align);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(align);
+    }
+    var timer = null;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(align, 100);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initMobileMenu();
     initScrollSpy();
     initCopyEmail();
+    initAboutMascot();
   });
 })();
