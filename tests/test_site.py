@@ -359,8 +359,7 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertEqual(len(mains), 1)
         self.assertTrue(mains[0].has_class("page"))
         skip_links = page.root.find_all("a", cls="skip-link")
-        self.assertEqual(len(skip_links), 1)
-        self.assertEqual(skip_links[0].attrs.get("href"), "#main")
+        self.assertEqual(skip_links, [])
 
         scripts = page.root.find_all("script")
         external = [s for s in scripts if s.attrs.get("src") == "scripts.js"]
@@ -544,13 +543,81 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertIn(":focus-visible", source)
         self.assertIn("prefers-reduced-motion: reduce", flat)
         self.assertIn("1024px", source)
-        self.assertTrue(css_block(source, ".skip-link"))
+        self.assertNotIn(".skip-link", source)
         for legacy in (
             "liquid-glass", "Arial", "#4facfe", "background.jpg",
             "font-awesome", "cdnjs", ".empty-state", ".pill",
             ".pill-accent", ".mono-label", ".sr-only", "--t-hover",
         ):
             self.assertNotIn(legacy, source)
+
+    def test_card_hover_dot_strip_contract(self):
+        source = css()
+        flat = collapse(source)
+        self.assertIn("--hover-dot-column-count: 4;", flat)
+        dots = css_block(
+            source,
+            ".service-item::before,\n.gear-card-copy::before,\n"
+            ".project-card::before,\n.resource-link::before",
+        )
+        self.assertIn("position: absolute", dots)
+        self.assertIn("z-index: 0", dots)
+        self.assertIn(
+            "width: calc(var(--hover-dot-column-count) * 8px)",
+            dots,
+        )
+        self.assertIn("top: 1px", dots)
+        self.assertIn("bottom: 1px", dots)
+        self.assertNotIn("height:", dots)
+        self.assertNotIn("transform:", dots)
+        self.assertIn("pointer-events: none", dots)
+        self.assertIn(
+            "var(--accent-text) 1px, transparent 1.4px",
+            dots,
+        )
+        self.assertIn("background-size: 8px 8px", dots)
+        self.assertIn(
+            "mask-image: linear-gradient(to right, #000, transparent)",
+            dots,
+        )
+
+        visible = css_block(
+            source,
+            ".service-item:hover::before,\n"
+            ".gear-card-link:hover .gear-card-copy::before,\n"
+            ".gear-card-link:focus-visible .gear-card-copy::before,\n"
+            ".gear-card:hover .gear-card-copy::before,\n"
+            ".project-card:hover::before,\n"
+            ".project-card:focus-within::before,\n"
+            ".resource-link:hover::before,\n"
+            ".resource-link:focus-visible::before",
+        )
+        self.assertIn("opacity: 1", visible)
+        content = css_block(
+            source,
+            ".service-content,\n.gear-card-copy > *,\n.gear-card img,\n"
+            ".project-card > *,\n.resource-link > *",
+        )
+        self.assertIn("position: relative", content)
+        self.assertIn("z-index: 1", content)
+        shadow = css_block(
+            source,
+            ".service-item:hover .service-content,\n"
+            ".gear-card:hover .gear-card-copy > *,\n"
+            ".gear-card:hover img,\n"
+            ".gear-card-link:focus-visible .gear-card-copy > *,\n"
+            ".gear-card-link:focus-visible img,\n"
+            ".project-card:hover > *,\n"
+            ".project-card:focus-within > *,\n"
+            ".resource-link:hover > *,\n"
+            ".resource-link:focus-visible > *",
+        )
+        self.assertIn(
+            "filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9))",
+            shadow,
+        )
+        service_hover = css_block(source, ".service-item:hover")
+        self.assertNotIn("inset 2px 0 0", service_hover)
 
     def test_narrow_centered_shell_layout(self):
         source = css()
@@ -838,7 +905,16 @@ class SiteTask2Tests(unittest.TestCase):
 
         hover = css_block(source, ".project-card:hover,\n.project-card:focus-within")
         self.assertIn("border-color: var(--line-strong)", hover)
-        self.assertIn("box-shadow: inset 2px 0 0 var(--accent-text)", hover)
+        self.assertNotIn("box-shadow: inset 2px 0 0", hover)
+
+        title = css_block(source, ".project-title")
+        self.assertIn("transition: color var(--t-micro) ease", title)
+        title_hover = css_block(
+            source,
+            ".project-card:hover .project-title,\n"
+            ".project-card:focus-within .project-title",
+        )
+        self.assertIn("color: var(--accent-text)", title_hover)
 
         link = css_block(source, ".project-link")
         self.assertIn("text-decoration: none", link)
@@ -1041,7 +1117,7 @@ class SiteTask3Tests(unittest.TestCase):
 
         card_hover = css_block(source, ".gear-card:hover")
         self.assertIn("border-color: var(--line-strong)", card_hover)
-        self.assertIn("box-shadow: inset 2px 0 0 var(--accent-text)", card_hover)
+        self.assertNotIn("box-shadow: inset 2px 0 0", card_hover)
         name_hover = css_block(source, ".gear-card:hover .gear-name")
         self.assertIn("color: var(--accent-text)", name_hover)
         list_item = css_block(source, ".gear-list-group li")
@@ -1436,8 +1512,7 @@ class SiteTask4Tests(unittest.TestCase):
             self.assertEqual(len(mains), 1, name)
 
             skip_links = page.root.find_all("a", cls="skip-link")
-            self.assertEqual(len(skip_links), 1, name)
-            self.assertEqual(skip_links[0].attrs.get("href"), "#main", name)
+            self.assertEqual(skip_links, [], name)
 
             shells = page.root.find_all("div", cls="site-shell")
             self.assertEqual(len(shells), 1, name)
