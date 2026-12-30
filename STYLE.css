@@ -208,7 +208,6 @@ a:hover {
    ========================================================================== */
 .group-label,
 .section-head,
-.fact-label,
 .contact-label,
 .page-prompt,
 .profile-prompt,
@@ -817,7 +816,7 @@ a:hover {
 
 .profile-photo {
   position: relative;
-  width: clamp(140px, 38vw, 160px);
+  width: clamp(160px, 44vw, 185px);
   max-width: none;
   padding: 0;
   margin: 0;
@@ -871,46 +870,62 @@ a:hover {
   margin-top: 0.9rem;
 }
 
-.profile-facts {
+.profile-services {
   margin-top: 1.5rem;
   min-width: 0;
 }
 
-.profile-facts .group-label {
+.profile-services .group-label {
   margin-bottom: 0.45rem;
 }
 
-.facts {
+.services-list {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   border-top: var(--hairline);
   border-left: var(--hairline);
 }
 
-.fact {
+.service-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   min-width: 0;
-  padding: 0.7rem 0.8rem 0.75rem;
+  padding: 0.85rem clamp(0.65rem, 2vw, 0.85rem);
   border-right: var(--hairline);
   border-bottom: var(--hairline);
-}
-
-.fact-label {
-  display: block;
-  margin-bottom: 0.35rem;
-  font-size: 9.5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
   text-transform: uppercase;
-  color: var(--faint);
-  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  transition: color var(--t-micro) ease,
+    background-color var(--t-micro) ease,
+    box-shadow var(--t-micro) ease;
 }
 
-.fact-value {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ink);
+.service-icon {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  transition: filter var(--t-micro) ease;
+}
+
+.service-item:hover {
+  color: var(--accent-text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong),
+    inset 2px 0 0 var(--accent-text);
+}
+
+.service-item:hover .service-icon {
+  filter: brightness(0) saturate(100%) invert(52%) sepia(31%)
+    saturate(458%) hue-rotate(295deg) brightness(110%) contrast(112%);
 }
 
 /* ==========================================================================
@@ -1693,7 +1708,7 @@ a:hover {
    Responsive
    ========================================================================== */
 @media (min-width: 360px) {
-  .facts {
+  .services-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1759,17 +1774,17 @@ a:hover {
   }
 
   .profile-welcome {
-    grid-template-columns: clamp(150px, 18vw, 190px) minmax(0, 1fr);
+    grid-template-columns: clamp(170px, 20vw, 220px) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 2.5rem);
   }
 
   .profile-photo {
     width: 100%;
-    max-width: 190px;
+    max-width: 220px;
   }
 
-  .facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .services-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .project-grid {

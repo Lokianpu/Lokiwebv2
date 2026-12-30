@@ -416,18 +416,14 @@ class SiteTask1Tests(unittest.TestCase):
         page = parse("index.html")
         text = page.visible_text
 
-        labels = [collapse(el.text()) for el in page.root.find_all("dt")]
-        values = [collapse(el.text()) for el in page.root.find_all("dd")]
-        facts = dict(zip(labels, values))
-        expected_facts = {
-            "Location": "Philippines based",
-            "Specialization": "UI/UX design & tech support",
-            "Availability": "Open for freelance projects",
-            "Current Role": "Student - Junior Developer",
-        }
-        self.assertEqual(len(labels), 4)
-        for label, value in expected_facts.items():
-            self.assertEqual(facts.get(label), value, label)
+        services = [collapse(el.text()) for el in page.root.find_all("li", cls="service-item")]
+        self.assertEqual(services, [
+            "Tech Support",
+            "Web Development",
+            "Application Development",
+            "System Development",
+            "Software Development",
+        ])
         self.assertNotIn("Experience", text)
         self.assertNotIn("N/A", text)
 
@@ -605,9 +601,9 @@ class SiteTask1Tests(unittest.TestCase):
         profiles = [s for s in page.root.find_all("section", cls="section")
                     if s.attrs.get("id") == "profile"]
         self.assertEqual(len(profiles), 1)
-        profile_imgs = profiles[0].find_all("img")
+        profile_imgs = [img for img in profiles[0].find_all("img")
+                        if img.attrs.get("src") == "resources/img/Mypic.jpg"]
         self.assertEqual(len(profile_imgs), 1)
-        self.assertEqual(profile_imgs[0].attrs.get("src"), "resources/img/Mypic.jpg")
 
         source = css()
         photo_img = css_block(source, ".profile-photo img")
@@ -623,11 +619,11 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertNotIn(".profile-photo::before", source)
 
         photo_block = css_block(source, ".profile-photo")
-        self.assertRegex(photo_block, r"width:\s*clamp\(140px")
+        self.assertRegex(photo_block, r"width:\s*clamp\(160px")
         welcome_760 = css_block(
             css_media_block(source, "min-width: 760px"), ".profile-welcome"
         )
-        self.assertRegex(welcome_760, r"190px")
+        self.assertRegex(welcome_760, r"220px")
 
     def test_reduced_type_scale(self):
         source = css()
