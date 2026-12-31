@@ -347,7 +347,7 @@ a:hover {
 }
 
 .nav-icon[data-icon="short-about"] {
-  --icon-mask: url("resources/icons/short about.svg");
+  --icon-mask: url("resources/icons/about.svg");
 }
 
 .nav-icon[data-icon="stack"] {
@@ -448,6 +448,15 @@ a:hover {
 .socials a:hover {
   color: var(--ink);
   background: var(--surface);
+}
+
+.sidebar .brand:focus-visible,
+.side-link:focus-visible,
+.sidebar .socials a:focus-visible {
+  outline: none;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent-text);
 }
 
 /* ==========================================================================

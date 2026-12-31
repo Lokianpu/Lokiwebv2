@@ -1755,7 +1755,7 @@ class NavigationIconTests(unittest.TestCase):
         masks = {
             "menu": "resources/icons/menu.svg",
             "profile": "resources/icons/profile.svg",
-            "short-about": "resources/icons/short about.svg",
+            "short-about": "resources/icons/about.svg",
             "stack": "resources/icons/stack.svg",
             "skills": "resources/icons/skills.svg",
             "contact": "resources/icons/contact.svg",
