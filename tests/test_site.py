@@ -517,7 +517,8 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertEqual(copy_buttons[0].attrs.get("type"), "button")
         live_regions = [el for el in page.root.iter()
                         if el.attrs.get("aria-live") == "polite"]
-        self.assertTrue(live_regions)
+        self.assertEqual(live_regions, [])
+        self.assertEqual(page.root.find_all(cls="copy-status"), [])
 
         imgs = [img for img in page.root.find_all("img")
                 if img.attrs.get("src") == "resources/img/Mypic.jpg"]
@@ -788,8 +789,9 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertTrue(any("navigator.clipboard.writeText" in block
                             for block in try_blocks))
 
-        self.assertIn("Copy failed", js)
-        self.assertRegex(js, r"Copy failed\. Email")
+        self.assertNotIn("Email copied to clipboard.", js)
+        self.assertNotIn("Copy failed", js)
+        self.assertNotIn("copy-status", js)
         self.assertRegex(js, r"\.textContent\s*=")
         for legacy in ("carousel", "prevSlide", "nextSlide", "navToggle"):
             self.assertNotIn(legacy, js)
@@ -1638,10 +1640,7 @@ class SiteTask4Tests(unittest.TestCase):
 
             live_regions = [el for el in page.root.iter()
                             if el.attrs.get("aria-live") == "polite"]
-            if name == "index.html":
-                self.assertGreaterEqual(len(live_regions), 1, name)
-            else:
-                self.assertEqual(live_regions, [], name)
+            self.assertEqual(live_regions, [], name)
 
         home = parse("index.html")
         sections = home.root.find_all("section", cls="section")

@@ -1203,19 +1203,6 @@ a:hover {
   background: var(--surface);
 }
 
-.copy-status {
-  min-height: 1.5em;
-  padding: 0 1rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.copy-status:empty {
-  padding-top: 0;
-}
-
 /* ==========================================================================
    Footer
    ========================================================================== */

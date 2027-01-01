@@ -203,17 +203,9 @@
       var value = button.getAttribute('data-copy');
       if (!value) return;
 
-      var scope = button.closest ? button.closest('.contact-card') : null;
-      var status = scope
-        ? scope.querySelector('[aria-live="polite"]')
-        : document.querySelector('[aria-live="polite"]');
       var originalLabel = button.textContent;
       var resetTimer = null;
       var copied = false;
-
-      function announce(message) {
-        if (status) status.textContent = message;
-      }
 
       function fallbackCopy() {
         var previous = document.activeElement;
@@ -247,32 +239,19 @@
         return succeeded;
       }
 
-      function scheduleStatusReset(message, restoreButton) {
+      function scheduleReset() {
         if (resetTimer) window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(function () {
-          if (restoreButton) {
-            button.textContent = originalLabel;
-            copied = false;
-          }
-          if (status && status.textContent === message) {
-            status.textContent = '';
-          }
+          button.textContent = originalLabel;
+          copied = false;
           resetTimer = null;
         }, 2000);
       }
 
       function showSuccess() {
-        var message = 'Email copied to clipboard.';
         copied = true;
         button.textContent = 'copied';
-        announce(message);
-        scheduleStatusReset(message, true);
-      }
-
-      function showFailure() {
-        var message = 'Copy failed. Email: ' + value;
-        announce(message);
-        scheduleStatusReset(message, false);
+        scheduleReset();
       }
 
       function copyValue() {
@@ -287,8 +266,6 @@
               }).catch(function () {
                 if (fallbackCopy()) {
                   showSuccess();
-                } else {
-                  showFailure();
                 }
               });
               return;
@@ -302,8 +279,6 @@
 
         if (fallbackCopy()) {
           showSuccess();
-        } else {
-          showFailure();
         }
       }
 
