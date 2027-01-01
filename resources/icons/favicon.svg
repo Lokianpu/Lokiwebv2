@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jansen Talento Almoete terminal prompt mark">
+  <defs>
+    <clipPath id="tile">
+      <rect x="2" y="2" width="60" height="60" rx="14"/>
+    </clipPath>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(52 8) rotate(135) scale(48)">
+      <stop offset="0" stop-color="#8f2d45" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8f2d45" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1b1418"/>
+  <g clip-path="url(#tile)">
+    <rect x="2" y="2" width="60" height="60" fill="url(#glow)"/>
+  </g>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#8f2d45" stroke-width="3"/>
+  <path d="M17 19 L35 32 L17 45" fill="none" stroke="#e58aa0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="40" width="14" height="6" rx="3" fill="#f5eef1"/>
+</svg>

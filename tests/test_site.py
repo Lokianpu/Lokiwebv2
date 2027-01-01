@@ -339,14 +339,18 @@ class SiteTask1Tests(unittest.TestCase):
             self.assertIn('font-family: "%s";' % family, source)
         for font_file in (
             "geist-latin-wght-normal.woff2",
-            "geist-latin-ext-wght-normal.woff2",
             "geist-mono-latin-wght-normal.woff2",
-            "geist-mono-latin-ext-wght-normal.woff2",
             "source-serif-4-latin-opsz-normal.woff2",
-            "source-serif-4-latin-ext-opsz-normal.woff2",
         ):
             self.assertIn("resources/fonts/%s" % font_file, source)
             self.assertTrue((ROOT / "resources/fonts" / font_file).is_file())
+        for font_file in (
+            "geist-latin-ext-wght-normal.woff2",
+            "geist-mono-latin-ext-wght-normal.woff2",
+            "source-serif-4-latin-ext-opsz-normal.woff2",
+        ):
+            self.assertNotIn("resources/fonts/%s" % font_file, source)
+            self.assertFalse((ROOT / "resources/fonts" / font_file).exists())
         self.assertNotIn("Geist+Pixel", source)
         self.assertNotIn("font-awesome", raw_lower)
         self.assertNotIn("cdnjs", raw_lower)
@@ -455,7 +459,7 @@ class SiteTask1Tests(unittest.TestCase):
             collapse(profile.find_all("h1")[0].text()).lower(),
             "jansen talento almoete",
         )
-        self.assertIn("Junior Developer | Tech Support", profile_text)
+        self.assertIn("Developer | Tech Support", profile_text)
         self.assertIn("open for freelance",
                       profile_text)
         profile_links = profile.find_all("a")
@@ -471,8 +475,8 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertEqual(len(profile_imgs), 1)
         profile_img = profile_imgs[0]
         self.assertEqual(profile_img.attrs.get("alt"), "Jansen Talento Almoete")
-        self.assertEqual(profile_img.attrs.get("width"), "1080")
-        self.assertEqual(profile_img.attrs.get("height"), "1080")
+        self.assertEqual(profile_img.attrs.get("width"), "581")
+        self.assertEqual(profile_img.attrs.get("height"), "581")
         self.assertEqual(profile_img.attrs.get("decoding"), "async")
 
         about_copies = page.root.find_all(cls="about-copy")
@@ -480,8 +484,7 @@ class SiteTask1Tests(unittest.TestCase):
         about_paragraphs = [c for c in about_copies[0].child_elements if c.tag == "p"]
         self.assertEqual(len(about_paragraphs), 2)
         about_text = collapse(about_copies[0].text())
-        for needle in ("University of Camarines Norte", "UX and UI design",
-                       "tech support enthusiast"):
+        for needle in ("University of Camarines Norte", "tech enthusiast"):
             self.assertIn(needle, about_text)
 
         for category in ("TECHNOLOGIES", "TOOLS & PLATFORMS",
@@ -496,13 +499,13 @@ class SiteTask1Tests(unittest.TestCase):
             "Java", "MySQL", "HTML5", "CSS3", "JavaScript",
             "OpenCode", "Visual Studio Code",
             "Figma", "Android Studio", "Git & GitHub",
-            "Technical Troubleshooting", "OS and Software Installation",
-            "System Maintenance", "Hardware Repair", "Tech Consultant",
-            "Problem Solving", "Team Collaboration", "Communication",
-            "Quality Output", "Project Management", "Attention to Detail",
+            "Technical troubleshooting", "OS and software installation",
+            "System maintenance", "Hardware repair", "Tech consultant",
+            "Real world problem solving", "Team collaboration", "Communication",
+            "Quality output", "Project management", "Attention to detail",
         ]
         self.assertEqual(skill_items, expected_skills)
-        for spot in ("Java", "MySQL", "Hardware Repair", "Attention to Detail"):
+        for spot in ("Java", "MySQL", "Hardware repair", "Attention to detail"):
             self.assertIn(spot, text)
 
         hrefs = [href for href, _attrs in page.links]
@@ -521,8 +524,8 @@ class SiteTask1Tests(unittest.TestCase):
         self.assertEqual(len(imgs), 1)
         img = imgs[0]
         self.assertEqual(img.attrs.get("alt"), "Jansen Talento Almoete")
-        self.assertEqual(img.attrs.get("width"), "1080")
-        self.assertEqual(img.attrs.get("height"), "1080")
+        self.assertEqual(img.attrs.get("width"), "581")
+        self.assertEqual(img.attrs.get("height"), "581")
         self.assertEqual(img.attrs.get("decoding"), "async")
 
         footers = page.root.find_all("footer", cls="site-footer")
@@ -836,7 +839,7 @@ class SiteTask2Tests(unittest.TestCase):
                 "CAMAH Card Matching Game",
                 "Java Swing memory card-matching game with account creation, saved-game loading, difficulty levels, and a leaderboard.",
                 ["Java", "Swing"],
-                "https://github.com/Lokianpu/CAMAH---CardMatching-game",
+                "https://github.com/Lokianpu/CAMAH-CardMatching",
             ),
         ]
         self.assertEqual(len(cards), len(expected))
@@ -853,6 +856,10 @@ class SiteTask2Tests(unittest.TestCase):
             descriptions = card.find_all(cls="project-desc")
             self.assertEqual(len(descriptions), 1)
             self.assertEqual(collapse(descriptions[0].text()), desc)
+
+            roles = card.find_all(cls="project-role")
+            self.assertEqual(len(roles), 1)
+            self.assertEqual(collapse(roles[0].text()), "Role: Lead developer")
 
             tag_items = card.find_all("li", cls="tag")
             self.assertEqual([collapse(tag.text()) for tag in tag_items], tags)

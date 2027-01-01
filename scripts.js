@@ -338,10 +338,19 @@
     });
   }
 
+  function initCurrentYear() {
+    var nodes = document.querySelectorAll('[data-current-year]');
+    var year = String(new Date().getFullYear());
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = year;
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initMobileMenu();
     initScrollSpy();
     initCopyEmail();
     initAboutMascot();
+    initCurrentYear();
   });
 })();
