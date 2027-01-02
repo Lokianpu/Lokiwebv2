@@ -902,26 +902,58 @@ class SiteTask2Tests(unittest.TestCase):
 
         grid = css_block(source, ".project-grid")
         self.assertIn("display: grid", grid)
-        self.assertRegex(grid, r"grid-template-columns:\s*204px")
-        self.assertRegex(grid, r"justify-content:\s*center")
+        self.assertRegex(
+            grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)"
+        )
         self.assertNotIn("auto-fit", grid)
+        self.assertNotIn("justify-content", grid)
+
+        phone = css_media_block(source, "min-width: 360px")
+        self.assertRegex(
+            phone,
+            r"\.project-grid\s*\{\s*"
+            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
+        )
+
+        compact = css_media_block(
+            source, "min-width: 360px) and (max-width: 479px"
+        )
+        self.assertRegex(compact, r"\.project-grid\s*\{\s*gap:\s*0\.6rem")
+        self.assertRegex(
+            compact, r"\.project-card\s*\{\s*padding:\s*0\.75rem"
+        )
+        self.assertRegex(
+            compact, r"\.project-title\s*\{[^}]*font-size:\s*13\.5px"
+        )
+        self.assertRegex(
+            compact, r"\.project-desc\s*\{[^}]*font-size:\s*12px"
+        )
+        self.assertRegex(
+            compact, r"\.project-card \.tag\s*\{[^}]*min-height:\s*24px"
+        )
+
+        capped = css_media_block(
+            source, "min-width: 480px) and (max-width: 759px"
+        )
+        self.assertRegex(
+            capped,
+            r"\.project-grid\s*\{[^}]*"
+            r"width:\s*min\(100%,\s*calc\(480px \+ 0\.85rem\)\)",
+        )
+        self.assertRegex(capped, r"margin-inline:\s*auto")
 
         medium = css_media_block(source, "min-width: 560px")
-        self.assertRegex(
-            medium,
-            r"\.project-grid\s*\{\s*"
-            r"grid-template-columns:\s*repeat\(2,\s*204px\)",
-        )
+        self.assertNotIn(".project-grid", medium)
 
         wide = css_media_block(source, "min-width: 760px")
         self.assertRegex(
             wide,
             r"\.project-grid\s*\{\s*"
-            r"grid-template-columns:\s*repeat\(3,\s*204px\)",
+            r"grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)",
         )
 
         card = css_block(source, ".project-card")
-        self.assertRegex(card, r"width:\s*204px")
+        self.assertRegex(card, r"width:\s*100%")
         self.assertRegex(card, r"height:\s*336px")
         self.assertIn("border: var(--hairline)", card)
         self.assertIn("border-radius: var(--radius-medium)", card)
