@@ -823,30 +823,44 @@ class SiteTask2Tests(unittest.TestCase):
         cards = page.root.find_all("article", cls="project-card")
         expected = [
             (
+                "web experience",
+                "Fireworks",
+                "Personalized New Year fireworks show with song selection, shareable links, and two themed finales.",
+                ["JavaScript", "Canvas"],
+                [
+                    ("https://fireworkscoundown.vercel.app/", "demo"),
+                    ("https://fireworkscoundown.vercel.app/relatives/?song=1", "family demo"),
+                ],
+                "Role: Solo developer",
+            ),
+            (
                 "android app",
                 "RUNOVA v1.0",
                 "Android running app with a calendar dashboard, daily targets, analytics, profile, and settings.",
                 ["Java", "Android"],
-                "https://github.com/Lokianpu/RUNOVA-V-1.0",
+                [("https://github.com/Lokianpu/RUNOVA-V-1.0", "github repository")],
+                "Role: Lead developer",
             ),
             (
                 "rhythm game",
                 "BandRave",
                 "Java Swing rhythm game with local song charts, hold notes, combo scoring, lives, and a leaderboard.",
                 ["Java", "Swing"],
-                "https://github.com/Lokianpu/BandRave",
+                [("https://github.com/Lokianpu/BandRave", "github repository")],
+                "Role: Lead developer",
             ),
             (
                 "memory game",
                 "CAMAH Card Matching Game",
                 "Java Swing memory card-matching game with account creation, saved-game loading, difficulty levels, and a leaderboard.",
                 ["Java", "Swing"],
-                "https://github.com/Lokianpu/CAMAH-CardMatching",
+                [("https://github.com/Lokianpu/CAMAH-CardMatching", "github repository")],
+                "Role: Lead developer",
             ),
         ]
         self.assertEqual(len(cards), len(expected))
 
-        for card, (meta, title, desc, tags, href) in zip(cards, expected):
+        for card, (meta, title, desc, tags, expected_links, role) in zip(cards, expected):
             metas = card.find_all(cls="project-meta")
             self.assertEqual(len(metas), 1)
             self.assertEqual(collapse(metas[0].text()), meta)
@@ -861,24 +875,24 @@ class SiteTask2Tests(unittest.TestCase):
 
             roles = card.find_all(cls="project-role")
             self.assertEqual(len(roles), 1)
-            self.assertEqual(collapse(roles[0].text()), "Role: Lead developer")
+            self.assertEqual(collapse(roles[0].text()), role)
 
             tag_items = card.find_all("li", cls="tag")
             self.assertEqual([collapse(tag.text()) for tag in tag_items], tags)
 
             links = card.find_all("a", cls="project-link")
-            self.assertEqual(len(links), 1)
-            link = links[0]
-            self.assertEqual(link.attrs.get("href"), href)
-            self.assertEqual(link.attrs.get("target"), "_blank")
-            rel = link.attrs.get("rel", "").split()
-            self.assertIn("noopener", rel)
-            self.assertIn("noreferrer", rel)
-            self.assertIn("github repository", collapse(link.text()).lower())
-            arrows = link.find_all(cls="project-link-arrow")
-            self.assertEqual(len(arrows), 1)
-            self.assertEqual(arrows[0].attrs.get("aria-hidden"), "true")
-            self.assertEqual(collapse(arrows[0].text()), "\u2197")
+            self.assertEqual(len(links), len(expected_links))
+            for link, (href, label) in zip(links, expected_links):
+                self.assertEqual(link.attrs.get("href"), href)
+                self.assertEqual(link.attrs.get("target"), "_blank")
+                rel = link.attrs.get("rel", "").split()
+                self.assertIn("noopener", rel)
+                self.assertIn("noreferrer", rel)
+                self.assertIn(label, collapse(link.text()).lower())
+                arrows = link.find_all(cls="project-link-arrow")
+                self.assertEqual(len(arrows), 1)
+                self.assertEqual(arrows[0].attrs.get("aria-hidden"), "true")
+                self.assertEqual(collapse(arrows[0].text()), "\u2197")
 
         for href, _attrs in page.links:
             self.assertNotEqual(href, "#")
@@ -888,26 +902,27 @@ class SiteTask2Tests(unittest.TestCase):
 
         grid = css_block(source, ".project-grid")
         self.assertIn("display: grid", grid)
-        self.assertRegex(
-            grid, r"grid-template-columns:\s*minmax\(0,\s*1fr\)"
-        )
+        self.assertRegex(grid, r"grid-template-columns:\s*204px")
+        self.assertRegex(grid, r"justify-content:\s*center")
         self.assertNotIn("auto-fit", grid)
 
         medium = css_media_block(source, "min-width: 560px")
         self.assertRegex(
             medium,
             r"\.project-grid\s*\{\s*"
-            r"grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)",
+            r"grid-template-columns:\s*repeat\(2,\s*204px\)",
         )
 
         wide = css_media_block(source, "min-width: 760px")
         self.assertRegex(
             wide,
             r"\.project-grid\s*\{\s*"
-            r"grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)",
+            r"grid-template-columns:\s*repeat\(3,\s*204px\)",
         )
 
         card = css_block(source, ".project-card")
+        self.assertRegex(card, r"width:\s*204px")
+        self.assertRegex(card, r"height:\s*336px")
         self.assertIn("border: var(--hairline)", card)
         self.assertIn("border-radius: var(--radius-medium)", card)
         self.assertIn("background: var(--surface)", card)
@@ -1273,6 +1288,36 @@ class ResourcePageTests(unittest.TestCase):
                         "web tool",
                         "WebGPU-powered ASCII, dithering, and retro visual effects.",
                     ),
+                    (
+                        "Uiverse",
+                        "https://uiverse.io/",
+                        "ui components",
+                        "Open-source collection of community-made CSS and Tailwind UI elements.",
+                    ),
+                    (
+                        "shadcn/ui",
+                        "https://ui.shadcn.com/",
+                        "ui components",
+                        "Accessible, customizable components you copy directly into your app.",
+                    ),
+                    (
+                        "daisyUI",
+                        "https://daisyui.com/",
+                        "css components",
+                        "Tailwind CSS component library with semantic classes and themes.",
+                    ),
+                    (
+                        "Aceternity UI",
+                        "https://ui.aceternity.com/",
+                        "ui components",
+                        "Copy-paste animated and interactive components for modern websites.",
+                    ),
+                    (
+                        "Magic UI",
+                        "https://magicui.design/",
+                        "ui components",
+                        "Open-source animated components and effects for React and Tailwind CSS.",
+                    ),
                 ],
             ),
             (
@@ -1334,7 +1379,7 @@ class ResourcePageTests(unittest.TestCase):
             self.assertEqual(rows, items, sid)
             self.assertGreaterEqual(len(rows), 1, sid)
             total_links += len(rows)
-        self.assertEqual(total_links, 14)
+        self.assertEqual(total_links, 19)
         self.assertEqual(page.root.find_all(cls="resource-empty"), [])
 
         navs = page.root.find_all("nav", cls="resource-nav")
