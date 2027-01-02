@@ -936,7 +936,7 @@ a:hover {
   float: right;
   width: 108px;
   height: 140px;
-  margin: 0 0 0 1rem;
+  margin: 0 3px 0 1rem;
   background: url("resources/img/mascot-sprite.webp") 0 100% / 1296px 140px no-repeat;
   shape-outside: inset(calc(100% - 140px) 0 0 0);
   animation: mascot-sprite 2s steps(12) infinite;
@@ -1786,7 +1786,7 @@ a:hover {
   }
 
   .about-mascot {
-    margin-left: 1.25rem;
+    margin-left: 8px;
   }
 }
 
